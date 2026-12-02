@@ -875,6 +875,30 @@ model_list:
       api_key: os.environ/OLLAMA_API_KEY
       order: 1
 
+  - model_name: hy4
+    model_info:
+      mode: chat
+      max_input_tokens: 960000
+      max_output_tokens: 64000
+      supports_vision: true
+      supports_reasoning: true
+      supports_prompt_caching: true
+      supports_function_calling: true
+      supports_response_schema: true
+
+      supports_none_reasoning_effort: true
+      supports_minimal_reasoning_effort: false
+      supports_low_reasoning_effort: true
+      supports_medium_reasoning_effort: false
+      supports_high_reasoning_effort: true
+      supports_xhigh_reasoning_effort: false
+      supports_max_reasoning_effort: false
+    litellm_params:
+      model: openai/hy4
+      api_base: https://ollama.com/v1
+      api_key: os.environ/OLLAMA_API_KEY
+      order: 1
+
   - model_name: gpt-oss:20b
     model_info:
       mode: chat
