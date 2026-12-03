@@ -348,6 +348,24 @@ model_list:
         - location: message
           role: system
 
+  - model_name: glm-5.4
+    model_info: &zai-glm-54
+      supports_none_reasoning_effort: false
+      supports_minimal_reasoning_effort: false
+      supports_low_reasoning_effort: true
+      supports_medium_reasoning_effort: false
+      supports_high_reasoning_effort: true
+      supports_xhigh_reasoning_effort: false
+      supports_max_reasoning_effort: true
+    litellm_params:
+      model: zai/glm-5.4
+      api_key: os.environ/ZAI_API_KEY
+      order: 2
+      # Z.ai / GLM supports explicit cache_control checkpoints
+      cache_control_injection_points:
+        - location: message
+          role: system
+
   - model_name: glm-5.3-flash
     model_info: &zai-glm-53-flash
       supports_none_reasoning_effort: false
@@ -558,6 +576,18 @@ model_list:
     model_info: *zai-glm-53
     litellm_params:
       model: openrouter/z-ai/glm-5.3
+      preset: "@preset/default"
+      api_key: os.environ/OPENROUTER_API_KEY
+      order: 3
+      # OpenRouter supports cache_control injection on z-ai/GLM routes
+      cache_control_injection_points:
+        - location: message
+          role: system
+
+  - model_name: glm-5.4
+    model_info: *zai-glm-54
+    litellm_params:
+      model: openrouter/z-ai/glm-5.4
       preset: "@preset/default"
       api_key: os.environ/OPENROUTER_API_KEY
       order: 3
@@ -835,6 +865,26 @@ model_list:
       <<: *zai-glm-53
     litellm_params:
       model: openai/glm-5.3
+      api_base: https://ollama.com/v1
+      api_key: os.environ/OLLAMA_API_KEY
+      order: 1
+
+  - model_name: glm-5.4
+    model_info:
+      mode: chat
+      max_input_tokens: 1000000
+      max_output_tokens: 131072
+
+      supports_vision: true
+      supports_video_input: true
+      supports_reasoning: true
+      supports_prompt_caching: true
+      supports_function_calling: true
+      supports_tool_choice: true
+
+      <<: *zai-glm-54
+    litellm_params:
+      model: openai/glm-5.4
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
       order: 1
