@@ -342,7 +342,7 @@ model_list:
     litellm_params:
       model: zai/glm-5.3
       api_key: os.environ/ZAI_API_KEY
-      order: 4
+      order: 3
       # Z.ai / GLM supports explicit cache_control checkpoints
       cache_control_injection_points:
         - location: message
@@ -378,7 +378,7 @@ model_list:
     litellm_params:
       model: zai/glm-5.3-flash
       api_key: os.environ/ZAI_API_KEY
-      order: 3
+      order: 2
       cache_control_injection_points:
         - location: message
           role: system
@@ -578,7 +578,7 @@ model_list:
       model: openrouter/z-ai/glm-5.3
       preset: "@preset/default"
       api_key: os.environ/OPENROUTER_API_KEY
-      order: 3
+      order: 4
       # OpenRouter supports cache_control injection on z-ai/GLM routes
       cache_control_injection_points:
         - location: message
@@ -602,7 +602,7 @@ model_list:
       model: openrouter/z-ai/glm-5.3-flash
       preset: "@preset/default"
       api_key: os.environ/OPENROUTER_API_KEY
-      order: 2
+      order: 3
       cache_control_injection_points:
         - location: message
           role: system
