@@ -968,6 +968,32 @@ model_list:
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
 
+  - model_name: ergo
+    model_info:
+      mode: chat
+      max_input_tokens: 868928
+      max_output_tokens: 131072
+      supports_function_calling: true
+      supports_native_structured_output: true
+      supports_prompt_caching: true
+      supports_reasoning: true
+      supports_response_schema: true
+      supports_system_messages: true
+      supports_tool_choice: true
+      supports_vision: false
+
+      supports_none_reasoning_effort: false
+      supports_minimal_reasoning_effort: false
+      supports_low_reasoning_effort: false
+      supports_medium_reasoning_effort: false
+      supports_high_reasoning_effort: false
+      supports_xhigh_reasoning_effort: false
+      supports_max_reasoning_effort: false
+    litellm_params:
+      model: openai/ergo
+      api_base: https://ollama.com/v1
+      api_key: os.environ/OLLAMA_API_KEY
+
   - model_name: clef
     model_info:
       mode: evaluation
