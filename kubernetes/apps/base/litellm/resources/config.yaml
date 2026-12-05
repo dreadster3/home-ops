@@ -360,7 +360,7 @@ model_list:
     litellm_params:
       model: zai/glm-5.4
       api_key: os.environ/ZAI_API_KEY
-      order: 2
+      order: 3
       # Z.ai / GLM supports explicit cache_control checkpoints
       cache_control_injection_points:
         - location: message
@@ -533,13 +533,44 @@ model_list:
       api_key: os.environ/QWEN_CLOUD_API_KEY
       order: 2
 
-  - model_name: decision-model-preview
+  - model_name: glm-5.4
+    model_info:
+      mode: chat
+      max_input_tokens: 1000000
+      max_output_tokens: 131072
+      supports_vision: true
+      supports_video_input: true
+      supports_reasoning: true
+      supports_prompt_caching: true
+      supports_function_calling: true
+      <<: *zai-glm-54
+    litellm_params:
+      model: openai/glm-5.4
+      api_base: https://token-plan.maas.qwencloudapi.com/compatible-mode/v1
+      api_key: os.environ/QWEN_CLOUD_API_KEY
+      order: 2
+
+  - model_name: decision-model
     model_info:
       mode: decisions
+      supports_vision: true
+      max_input_tokens: 262000
     litellm_params:
-      model: typesafe/decision-model-preview
+      model: typesafe/decision-model
+      api_base: https://token-plan.maas.qwencloudapi.com/compatible-mode/v1
+      api_key: os.environ/QWEN_CLOUD_API_KEY
+      order: 1
+
+  - model_name: decision-model
+    model_info:
+      mode: decisions
+      supports_vision: true
+      max_input_tokens: 262000
+    litellm_params:
+      model: typesafe/decision-model
       api_base: https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1
       api_key: os.environ/QWEN_CLOUD_PAYG_API_KEY
+      order: 2
 
   # ==== Openrouter Models ====
   - model_name: qwen3.8-max
@@ -590,7 +621,7 @@ model_list:
       model: openrouter/z-ai/glm-5.4
       preset: "@preset/default"
       api_key: os.environ/OPENROUTER_API_KEY
-      order: 3
+      order: 4
       # OpenRouter supports cache_control injection on z-ai/GLM routes
       cache_control_injection_points:
         - location: message
