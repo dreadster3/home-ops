@@ -24,7 +24,7 @@ spec:
         name: *app
   values:
     managementURL: https://netbird.${EXTERNAL_DOMAIN}
-    routingClientImage: ghcr.io/netbirdio/netbird:0.84.0-rootless@sha256:a66da30af14a9a72b484c58fcff8a02422f2f1bcfc22fcefa555fcee7f135cda
+    routingClientImage: ghcr.io/netbirdio/netbird:0.84.1-rootless@sha256:73990b1870247ffe4c73e81d6a495cd734aa404ac50ea03a932bb6691eb353d3
 
     clusterSecretsPermissions:
       allowAllSecrets: false
