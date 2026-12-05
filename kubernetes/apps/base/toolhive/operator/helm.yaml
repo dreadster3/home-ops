@@ -8,8 +8,8 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.71.0
-    digest: sha256:255613fe44f34797b686371a48fd28ec779df516d61b71eb12a3c43be8719a58
+    tag: 0.76.0
+    digest: sha256:aa154f65dce08122c97f8d19b82be4fb4b1d93f5b59001f492f00382318662af
   url: oci://ghcr.io/stacklok/toolhive/toolhive-operator
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
