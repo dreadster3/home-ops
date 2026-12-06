@@ -81,3 +81,9 @@ spec:
               protocol: TCP
             - port: admin
               protocol: TCP
+    - toFQDNs:
+        - matchName: version.dragonflydb.io
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
