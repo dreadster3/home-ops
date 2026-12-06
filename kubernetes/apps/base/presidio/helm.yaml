@@ -1,0 +1,150 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: presidio
+  namespace: presidio
+spec:
+  interval: 1h
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: app-template
+      version: 5.3.0
+      interval: 24h
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  values:
+    controllers:
+      # PII detection service (spacy en_core_web_lg bundled in the image — no
+      # runtime model downloads, so no egress needed)
+      analyzer:
+        type: deployment
+        strategy: RollingUpdate
+        replicas: 2
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          main:
+            image:
+              repository: ghcr.io/data-privacy-stack/presidio-analyzer
+              tag: 2.2.364@sha256:ae8f6f111ac2f04e3fec552f7f80edd0dcbfa2dd69ee1b9e030475be31669885
+            ports:
+              - containerPort: &port 3000
+                name: http
+                protocol: TCP
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            probes:
+              liveness: &analyzerProbes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *analyzerProbes
+              startup:
+                enabled: true
+                spec:
+                  # spacy en_core_web_lg load takes a while
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 500m
+                memory: &analyzerMemory 1.5Gi
+              limits:
+                memory: *analyzerMemory
+        pod: &securityContext
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            fsGroup: 1001
+            fsGroupChangePolicy: OnRootMismatch
+      # PII anonymization service (replaces detected entities with masks)
+      anonymizer:
+        type: deployment
+        strategy: RollingUpdate
+        replicas: 2
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          main:
+            image:
+              repository: ghcr.io/data-privacy-stack/presidio-anonymizer
+              tag: 2.2.364@sha256:e567013893ebc80994e3799f6f55c86aa1f0b0fadb779571ab346f0ec45365c1
+            ports:
+              - containerPort: 3000
+                name: http
+                protocol: TCP
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            probes:
+              liveness: &anonymizerProbes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *anonymizerProbes
+              startup:
+                enabled: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 50m
+                memory: &anonymizerMemory 128Mi
+              limits:
+                memory: *anonymizerMemory
+        pod: *securityContext
+
+    service:
+      analyzer:
+        controller: analyzer
+        ports:
+          http:
+            port: &servicePort 80
+            targetPort: http
+      anonymizer:
+        controller: anonymizer
+        ports:
+          http:
+            port: *servicePort
+            targetPort: http
+
+    # Writable /tmp for the read-only rootfs
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

@@ -212,3 +212,12 @@ spec:
         - ports:
             - port: "3000"
               protocol: TCP
+    # Presidio PII guardrail backends — port 3000 is the container port;
+    # kubeProxyReplacement DNATs the service port (80) before egress policy
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: presidio
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP

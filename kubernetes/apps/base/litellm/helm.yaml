@@ -100,6 +100,9 @@ spec:
       SMTP_PORT: 25
       SMTP_TLS: "False"
       SMTP_SENDER_EMAIL: no-reply@${EXTERNAL_DOMAIN}
+      # Presidio PII guardrail backends (see apps/base/presidio)
+      PRESIDIO_ANALYZER_API_BASE: http://presidio-analyzer.presidio.svc.cluster.local
+      PRESIDIO_ANONYMIZER_API_BASE: http://presidio-anonymizer.presidio.svc.cluster.local
       CHECKPOINT_DISABLE: 1
       LITELLM_OTEL_V2: true
       LANGFUSE_HOST: &langfuse http://langfuse-web.langfuse.svc.cluster.local:3000

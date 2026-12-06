@@ -1,0 +1,19 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: presidio
+  namespace: presidio
+spec:
+  description: "Allow ingress from consuming apps (LiteLLM) to the analyzer and anonymizer; no egress"
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: litellm
+            app.kubernetes.io/name: litellm
+            app.kubernetes.io/instance: litellm
+      toPorts:
+        - ports:
+            - port: http
+              protocol: TCP
+  egress: []
