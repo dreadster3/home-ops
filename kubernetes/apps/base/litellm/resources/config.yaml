@@ -266,6 +266,25 @@ model_list:
       prompt_cache_options:
         mode: implicit
 
+  - model_name: gpt-6.2-sol
+    model_info: &openai-gpt-6-2-sol
+      supports_none_reasoning_effort: true
+      supports_minimal_reasoning_effort: false
+      supports_low_reasoning_effort: true
+      supports_medium_reasoning_effort: true
+      supports_high_reasoning_effort: true
+      supports_xhigh_reasoning_effort: true
+      supports_max_reasoning_effort: true
+    litellm_params:
+      model: openai/gpt-6.2-sol
+      api_key: os.environ/OPENAI_API_KEY
+      order: 1
+      cache_control_injection_points:
+        - location: message
+          role: system
+      prompt_cache_options:
+        mode: implicit
+
   - model_name: gpt-6.1-terra
     model_info: &openai-gpt-6-1-terra
       supports_none_reasoning_effort: true
@@ -311,6 +330,25 @@ model_list:
       model: openai/gpt-6-astra
       api_key: os.environ/OPENAI_API_KEY
       order: 3
+      cache_control_injection_points:
+        - location: message
+          role: system
+      prompt_cache_options:
+        mode: implicit
+
+  - model_name: gpt-6.2-astra
+    model_info: &openai-gpt-6-2-astra
+      supports_none_reasoning_effort: false
+      supports_minimal_reasoning_effort: false
+      supports_low_reasoning_effort: true
+      supports_medium_reasoning_effort: true
+      supports_high_reasoning_effort: true
+      supports_xhigh_reasoning_effort: true
+      supports_max_reasoning_effort: true
+    litellm_params:
+      model: openai/gpt-6.2-astra
+      api_key: os.environ/OPENAI_API_KEY
+      order: 1
       cache_control_injection_points:
         - location: message
           role: system
@@ -683,7 +721,16 @@ model_list:
       order: 4
       # OpenAI automatic (implicit) prompt caching applies via OpenRouter
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
-  #
+
+  - model_name: gpt-6.2-sol
+    model_info: *openai-gpt-6-2-sol
+    litellm_params:
+      model: openrouter/openai/gpt-6.2-sol
+      api_key: os.environ/OPENROUTER_API_KEY
+      order: 2
+      # OpenAI automatic (implicit) prompt caching applies via OpenRouter
+      # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
+
   - model_name: gpt-6.1-terra
     model_info: *openai-gpt-6-1-terra
     litellm_params:
@@ -715,6 +762,15 @@ model_list:
       model: openrouter/openai/gpt-6-astra
       api_key: os.environ/OPENROUTER_API_KEY
       order: 4
+      # OpenAI automatic (implicit) prompt caching applies via OpenRouter
+      # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
+
+  - model_name: gpt-6.2-astra
+    model_info: *openai-gpt-6-2-astra
+    litellm_params:
+      model: openrouter/openai/gpt-6.2-astra
+      api_key: os.environ/OPENROUTER_API_KEY
+      order: 2
       # OpenAI automatic (implicit) prompt caching applies via OpenRouter
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
 
