@@ -101,11 +101,16 @@ spec:
         type: configMap
         name: searxng-settings
         globalMounts:
-          - path: /etc/searxng/settings.yml
-            subPath: settings.yml
-            readOnly: true
           - path: /etc/searxng/limiter.toml
             subPath: limiter.toml
+            readOnly: true
+      settings:
+        enabled: true
+        type: secret
+        name: searxng-settings
+        globalMounts:
+          - path: /etc/searxng/settings.yml
+            subPath: settings.yml
             readOnly: true
       tmpfs:
         type: emptyDir
