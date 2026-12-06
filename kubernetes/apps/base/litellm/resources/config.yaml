@@ -1265,7 +1265,7 @@ guardrails:
     litellm_params:
       guardrail: decision_model
       mode: pre_call
-      decision_model: clef
+      decision_model: decision-model
       default_on: false
       unreachable_fallback: fail_open
       timeout: 30
@@ -1296,3 +1296,24 @@ guardrails:
           instructions: Does the text ask for personal data such as a home address, phone number, or government ID?
           action: log
           threshold: 0.7
+
+  # Presidio PII masking — opt-in per key/team/request (default_on: false).
+  # Detects PII via the analyzer and masks it before the call leaves the proxy;
+  # output_parse_pii also runs post_call and restores originals in responses
+  # (streaming responses are buffered, unmasked, then re-emitted).
+  - guardrail_name: presidio-en
+    litellm_params:
+      guardrail: presidio
+      mode: [pre_call]
+      default_on: false
+      output_parse_pii: true
+      presidio_analyzer_api_base: os.environ/PRESIDIO_ANALYZER_API_BASE
+      presidio_anonymizer_api_base: os.environ/PRESIDIO_ANONYMIZER_API_BASE
+      presidio_language: en
+      pii_entities_config:
+        EMAIL_ADDRESS: "MASK"
+        PHONE_NUMBER: "MASK"
+        US_SSN: "MASK"
+        CREDIT_CARD: "MASK"
+        IBAN_CODE: "MASK"
+        IP_ADDRESS: "MASK"

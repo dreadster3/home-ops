@@ -18,6 +18,7 @@ resources:
   - ../../base/openwebui
   - ../../base/pangolin
   - ../../base/paperless
+  - ../../base/presidio
   - ../../base/searxng
   - ../../base/tika
   - ../../base/termix
