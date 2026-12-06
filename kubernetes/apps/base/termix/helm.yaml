@@ -68,7 +68,7 @@ spec:
             resources:
               requests:
                 cpu: 34m
-                memory: &memory 1Gi
+                memory: &memory 800Mi
               limits:
                 memory: *memory
             securityContext:

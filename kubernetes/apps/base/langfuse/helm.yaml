@@ -134,8 +134,8 @@ spec:
           className: ceph-block
         resources:
           requests:
-            cpu: 250m
-            memory: &memory 1Gi
+            cpu: 800m
+            memory: &memory 1.5Gi
           limits:
             memory: *memory
       keeper:

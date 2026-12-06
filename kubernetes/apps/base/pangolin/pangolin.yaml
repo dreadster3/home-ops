@@ -51,7 +51,7 @@ spec:
           enabled: true
       resources:
         requests:
-          memory: &memory 365Mi
+          memory: &memory 200Mi
         limits:
           memory: *memory
 

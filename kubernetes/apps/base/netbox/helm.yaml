@@ -38,7 +38,7 @@ spec:
     resources:
       requests:
         cpu: 50m
-        memory: &memory 1.5Gi
+        memory: &memory 0.5Gi
       limits:
         memory: *memory
 
@@ -46,9 +46,9 @@ spec:
       resources:
         requests:
           cpu: 80m
-          memory: 300Mi
+          memory: &memory 300Mi
         limits:
-          memory: 300Mi
+          memory: *memory
 
     commonAnnotations:
       reloader.stakater.com/auto: "true"

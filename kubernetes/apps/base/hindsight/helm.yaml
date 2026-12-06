@@ -106,8 +106,8 @@ spec:
       # No resource requests/limits — krr will measure usage and fill in later
       resources:
         requests:
-          cpu: 1.2
-          memory: &memory 1Gi
+          cpu: 20m
+          memory: &memory 800Mi
         limits:
           memory: *memory
       # Chart-managed PVC for the Hugging Face model cache (embedder + reranker)
@@ -131,7 +131,7 @@ spec:
       resources:
         requests:
           cpu: 10m
-          memory: &memory 1Gi
+          memory: &memory 700Mi
         limits:
           memory: *memory
       persistence:
@@ -152,7 +152,7 @@ spec:
         PORT: 3000
       resources:
         requests:
-          cpu: 100m
+          cpu: 20m
           memory: &memory 300Mi
         limits:
           memory: *memory

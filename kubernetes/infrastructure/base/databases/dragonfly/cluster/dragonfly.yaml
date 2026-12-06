@@ -42,7 +42,7 @@ spec:
     # at 2Gi with requests == limits so MAX_MEMORY (derived from limits)
     # has a stable size
     requests:
-      cpu: 50m
+      cpu: 150m
       memory: 2Gi
     limits:
       memory: 2Gi
