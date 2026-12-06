@@ -2,7 +2,7 @@ version: "3"
 
 services:
   backend:
-    image: infisical/infisical:v0.167.18@sha256:26a38a2fa9854de33210486276a98e33794bc056e4d8d18c1ee24f01f90a1b40
+    image: infisical/infisical:v0.167.23@sha256:5d6342838a2ffecc433d6c78c86ea7ca62ff0dab8d2fa26333bceee7ddaa5ad6
     container_name: infisical
     restart: unless-stopped
     depends_on:
