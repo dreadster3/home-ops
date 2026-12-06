@@ -13,7 +13,6 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true
     files:
-      - resources/settings.yml
       - resources/limiter.toml
 
 resources:
