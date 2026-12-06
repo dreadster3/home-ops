@@ -93,11 +93,11 @@ spec:
           value: http://$(S3_ENDPOINT_HOST)
 
       web:
-        replicas: 2
+        replicas: 1
         resources:
           requests:
             cpu: 100m
-            memory: &memory 1.5Gi
+            memory: &memory 2Gi
           limits:
             memory: *memory
 
@@ -135,9 +135,16 @@ spec:
         resources:
           requests:
             cpu: 800m
-            memory: &memory 1.5Gi
+            memory: &memory 3Gi
           limits:
             memory: *memory
+        settings:
+          metric_log:
+            flush_interval_milliseconds: 60000
+        profileSettings:
+          profiles:
+            default:
+              allow_simdjson: 0
       keeper:
         replicas: 1
         storage:
