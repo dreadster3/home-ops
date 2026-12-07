@@ -144,7 +144,7 @@ spec:
       replicaCount: 1
       image:
         repository: ghcr.io/dreadster3/hindsight-control-plane
-        tag: v0.2.1@sha256:8ac9b150b5d82cbf41d9063b9c21b69d5383896be1f4e2ac2f1267f3bfd0cda2
+        tag: v0.3.0@sha256:e736064e3e8f0a3487fbdf2671c35c8a25a005df4e710da478b4ef7a10785f7d
       # No resource requests/limits — krr will measure usage and fill in later
       env:
         AUTH_URL: https://hindsight.${INTERNAL_DOMAIN}
