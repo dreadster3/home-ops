@@ -3,7 +3,7 @@ kind: MCPServer
 metadata:
   name: youtube
 spec:
-  image: ghcr.io/dreadster3/youtube-mcp:v0.5.0@sha256:77ed8ab542246cc790771ccb223237ea6927d9d3e767f64f28edf30329a72d3c
+  image: ghcr.io/dreadster3/youtube-mcp:v0.6.0@sha256:5bcc00d61e6c3dc56910b01817f4c45cf9912a4db83b33de5719652bc6963969
   transport: stdio
   secrets:
     - name: youtube-mcp-secret
