@@ -35,7 +35,7 @@ spec:
           main:
             image:
               repository: ghcr.io/data-privacy-stack/presidio-analyzer
-              tag: 2.2.364@sha256:ae8f6f111ac2f04e3fec552f7f80edd0dcbfa2dd69ee1b9e030475be31669885
+              tag: 2.2.366@sha256:036d2f9b3c274fb36497383acef8f2d5aea528a014801c2c3040fb067990c79c
             ports:
               - containerPort: &port 3000
                 name: http
@@ -90,7 +90,7 @@ spec:
           main:
             image:
               repository: ghcr.io/data-privacy-stack/presidio-anonymizer
-              tag: 2.2.364@sha256:e567013893ebc80994e3799f6f55c86aa1f0b0fadb779571ab346f0ec45365c1
+              tag: 2.2.366@sha256:b4d9ec900135c694b84353e03e1abd5127ccdfcd916d32db73002c28f0eaddc7
             ports:
               - containerPort: 3000
                 name: http
