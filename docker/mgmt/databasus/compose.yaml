@@ -1,7 +1,7 @@
 services:
   databasus:
     container_name: databasus
-    image: databasus/databasus:v3.77.0@sha256:41da5461dad4b3b7bd21611db47bcf4dbbaa0db9acd1c7030979f55247460981
+    image: databasus/databasus:v3.78.0@sha256:88ad3a909b7b9c36750b513c7491998da7e9f58ca49dd71e507ed4ea5b4f16e6
     environment:
       IS_DISABLE_ANONYMOUS_TELEMETRY: true
     volumes:
@@ -29,7 +29,7 @@ services:
       - FOWNER
   databasus-agent:
     container_name: databasus-agent
-    image: databasus/databasus:v3.77.0@sha256:41da5461dad4b3b7bd21611db47bcf4dbbaa0db9acd1c7030979f55247460981
+    image: databasus/databasus:v3.78.0@sha256:88ad3a909b7b9c36750b513c7491998da7e9f58ca49dd71e507ed4ea5b4f16e6
     entrypoint:
       - /app/agent-binaries/databasus-verification-agent-linux-amd64
     command:
