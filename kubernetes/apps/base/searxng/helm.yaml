@@ -36,6 +36,7 @@ spec:
               tag: 2026.12.6-410179429@sha256:649ac027b32c7175cd21f7dfb52d2aac208a4366d8fdb5df9861320b8c377581
             env:
               SEARXNG_BASE_URL: https://searxng.${INTERNAL_DOMAIN}
+              SEARXNG_CONTACT_URL: mailto:no-reply@${EXTERNAL_DOMAIN}
               SEARXNG_PORT: &port 8080
               UWSGI_WORKERS: 2
               UWSGI_THREADS: 4
