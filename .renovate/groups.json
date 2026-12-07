@@ -98,6 +98,16 @@
         "commitMessageTopic": "{{{groupName}}} group"
       },
       "minimumGroupSize": 2
+    },
+    {
+      "description": "Presidio Group",
+      "groupName": "Presidio",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/presidio-analyzer/", "/presidio-anonymizer/"],
+      "group": {
+        "commitMessageTopic": "{{{groupName}}} group"
+      },
+      "minimumGroupSize": 2
     }
   ]
 }
