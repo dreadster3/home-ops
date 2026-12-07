@@ -1317,3 +1317,17 @@ guardrails:
         CREDIT_CARD: "MASK"
         IBAN_CODE: "MASK"
         IP_ADDRESS: "MASK"
+
+search_tools:
+  - search_tool_name: searxng
+    litellm_params:
+      search_provider: searxng
+      api_base: http://searxng.searxng.svc.cluster.local
+  - search_tool_name: exa-ai
+    litellm_params:
+      search_provider: exa_ai
+      api_key: os.environ/EXA_API_KEY
+  - search_tool_name: tavily
+    litellm_params:
+      search_provider: tavily
+      api_key: os.environ/TAVILY_API_KEY
