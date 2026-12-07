@@ -40,8 +40,8 @@ spec:
       reloader.stakater.com/auto: "true"
 
     image:
-      repository: ghcr.io/berriai/litellm-database
-      tag: 1.110.4@sha256:d8cd8c5b8bde7e3959b22f5adbd5492d5a12be143173ebb1c7a4f30d07028005
+      repository: ghcr.io/berriai/litellm
+      tag: 1.112.2@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f
 
     # Use external CloudNativePG — disable the bundled Bitnami postgres subchart
     db:
