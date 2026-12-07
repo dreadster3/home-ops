@@ -1,7 +1,7 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
-  name: litellm-helm
+  name: litellm
   namespace: litellm
 spec:
   interval: 24h
@@ -9,9 +9,9 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 1.110.4
-    digest: sha256:c7ee4285b59c6bb9f9c4a26d7ac9e663417bdbd1487a3c36d0cf4593eece233a
-  url: oci://ghcr.io/berriai/litellm-helm
+    tag: 1.112.3
+    digest: sha256:6ca2556981fd0a2e7dc6fc119a304affdfd050ba82dcf97e77c2b5276aaa237f
+  url: oci://ghcr.io/berriai/chart/litellm
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -30,109 +30,190 @@ spec:
       retries: 3
   chartRef:
     kind: OCIRepository
-    name: litellm-helm
+    name: litellm
     namespace: litellm
   values:
-    replicaCount: 2
-    strategy:
-      type: RollingUpdate
-    podAnnotations:
-      reloader.stakater.com/auto: "true"
+    monolith:
+      enabled: false
 
-    image:
-      repository: ghcr.io/berriai/litellm
-      tag: 1.112.2@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f
+    masterKey:
+      secretName: litellm-secret-env
+      secretKey: PROXY_MASTER_KEY
+      generate: false
 
-    # Use external CloudNativePG — disable the bundled Bitnami postgres subchart
-    db:
-      useExisting: true
-      deployStandalone: false
-      endpoint: litellm-cluster-rw
-      database: litellm
-      secret:
-        name: litellm-cluster-credentials
-        usernameKey: username
+    database:
+      writer:
+        host: litellm-cluster-rw
+        port: 5432
+        dbname: litellm
+        passwordSecret: &dbsecret
+          name: litellm-cluster-credentials
+          usernameKey: username
+          passwordKey: password
+      reader:
+        host: litellm-cluster-r
+        port: 5432
+        dbname: litellm
+        passwordSecret: *dbsecret
+      connectionPool:
+        enabled: true
+
+    redis:
+      cluster: false
+      host: dragonfly-cluster.dragonfly.svc.cluster.local
+      port: 6379
+      passwordSecret:
+        name: litellm-redis
         passwordKey: password
 
-    # Use external Dragonfly — disable the bundled Redis subchart
-    redis:
-      enabled: false
+    gateway:
+      replicaCount: 2
+      config:
+        create: false
+      resources:
+        requests:
+          cpu: 1000m
+          memory: &memory 1Gi
+        limits:
+          memory: *memory
+      hpa:
+        enabled: false
+      pdb:
+        enabled: true
+        minAvailable: 1
+      metricsServer:
+        enabled: true
+      serviceMonitor:
+        enabled: true
 
-    # We use Envoy Gateway HTTPRoute (see httproute.yaml) instead of Ingress
-    ingress:
-      enabled: false
+    backend:
+      replicaCount: 1
+      resources:
+        requests:
+          cpu: 1000m
+          memory: &memory 1Gi
+        limits:
+          memory: *memory
+      hpa:
+        enabled: false
+      serviceMonitor:
+        enabled: true
 
-    # One Uvicorn worker per pod — scale horizontally via replicas (Kubernetes recommendation)
-    numWorkers: 1
+    ui:
+      replicaCount: 1
+      backendUrl: https://litellm.${EXTERNAL_DOMAIN}/api
+      publicUrl: https://litellm.${EXTERNAL_DOMAIN}
+      resources:
+        requests:
+          cpu: 500m
+          memory: &memory 0.5Gi
+        limits:
+          memory: *memory
+      hpa:
+        enabled: false
+      serviceMonitor:
+        enabled: true
 
-    # Turn off FastAPI's default info logs (production best practice)
-    logLevel: "ERROR"
-
-    # Enable Prometheus ServiceMonitor for metrics scraping
-    serviceMonitor:
-      enabled: false
-
-    # Inject master key, API keys, and Redis connection info as env vars
-    environmentSecrets:
-      - litellm-secret-env
-
-    masterkeySecretName: litellm-secret-env
-    masterkeySecretKey: PROXY_MASTER_KEY
-
-    envVars:
-      GENERIC_AUTHORIZATION_ENDPOINT: https://authentik.${EXTERNAL_DOMAIN}/application/o/authorize/
-      GENERIC_TOKEN_ENDPOINT: https://authentik.${EXTERNAL_DOMAIN}/application/o/token/
-      GENERIC_USERINFO_ENDPOINT: https://authentik.${EXTERNAL_DOMAIN}/application/o/userinfo/
-      GENERIC_SCOPE: openid profile email litellm_role
-      PROXY_BASE_URL: https://litellm.${EXTERNAL_DOMAIN}
-      PROXY_LOGOUT_URL: https://authentik.${EXTERNAL_DOMAIN}/application/o/litellm/end-session/
-      GENERIC_ROLE_MAPPINGS_GROUP_CLAIM: groups
-      GENERIC_ROLE_MAPPINGS_DEFAULT_ROLE: internal_user
-      GENERIC_USER_FIRST_NAME_ATTRIBUTE: given_name
-      GENERIC_USER_ID_ATTRIBUTE: sub
-      GENERIC_USER_ROLE_ATTRIBUTE: litellm_role
-      GENERIC_USER_EMAIL_ATTRIBUTE: email
-      GENERIC_USER_DISPLAY_NAME_ATTRIBUTE: preferred_username
-      AUTO_REDIRECT_UI_LOGIN_TO_SSO: true
-      GITHUB_COPILOT_TOKEN_DIR: /data/github_copilot
-      LITELLM_MODE: PRODUCTION
-      SMTP_HOST: maddy.maddy.svc.cluster.local
-      SMTP_PORT: 25
-      SMTP_TLS: "False"
-      SMTP_SENDER_EMAIL: no-reply@${EXTERNAL_DOMAIN}
-      # Presidio PII guardrail backends (see apps/base/presidio)
-      PRESIDIO_ANALYZER_API_BASE: http://presidio-analyzer.presidio.svc.cluster.local
-      PRESIDIO_ANONYMIZER_API_BASE: http://presidio-anonymizer.presidio.svc.cluster.local
-      CHECKPOINT_DISABLE: 1
-      LITELLM_OTEL_V2: true
-      LANGFUSE_HOST: &langfuse http://langfuse-web.langfuse.svc.cluster.local:3000
-      LANGFUSE_OTEL_HOST: *langfuse
-      LITELLM_OTEL_LANGFUSE_SPAN_SCOPE: llm_only
-      LITELLM_OTEL_LANGFUSE_DESTINATION_SPAN_SCOPE: llm_only
-      OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT: span_only
-
-    proxyConfigMap:
-      create: false
-      name: litellm-proxy-config
-      key: config.yaml
-
-    # Mount the video poll header callback next to config.yaml so
-    # litellm_settings.callbacks can resolve it (resources/video_poll_headers.py)
-    volumes:
-      - name: litellm-callbacks
-        configMap:
-          name: litellm-proxy-config
-          items:
-            - key: video_poll_headers.py
-              path: video_poll_headers.py
-    volumeMounts:
-      - name: litellm-callbacks
-        mountPath: /etc/litellm/video_poll_headers.py
-        subPath: video_poll_headers.py
-
-    resources:
-      requests:
-        cpu: 300m
-        memory: &memory 2Gi
-      limits:
-        memory: *memory
+    # replicaCount: 2
+    # strategy:
+    #   type: RollingUpdate
+    # podAnnotations:
+    #   reloader.stakater.com/auto: "true"
+    #
+    # image:
+    #   repository: ghcr.io/berriai/litellm
+    #   tag: 1.112.2@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f
+    #
+    # # Use external CloudNativePG — disable the bundled Bitnami postgres subchart
+    # db:
+    #   useExisting: true
+    #   deployStandalone: false
+    #   endpoint: litellm-cluster-rw
+    #   database: litellm
+    #   secret:
+    #     name: litellm-cluster-credentials
+    #     usernameKey: username
+    #     passwordKey: password
+    #
+    # # Use external Dragonfly — disable the bundled Redis subchart
+    # redis:
+    #   enabled: false
+    #
+    # # We use Envoy Gateway HTTPRoute (see httproute.yaml) instead of Ingress
+    # ingress:
+    #   enabled: false
+    #
+    # # One Uvicorn worker per pod — scale horizontally via replicas (Kubernetes recommendation)
+    # numWorkers: 1
+    #
+    # # Turn off FastAPI's default info logs (production best practice)
+    # logLevel: "ERROR"
+    #
+    # # Enable Prometheus ServiceMonitor for metrics scraping
+    # serviceMonitor:
+    #   enabled: false
+    #
+    # # Inject master key, API keys, and Redis connection info as env vars
+    # environmentSecrets:
+    #   - litellm-secret-env
+    #
+    # masterkeySecretName: litellm-secret-env
+    # masterkeySecretKey: PROXY_MASTER_KEY
+    #
+    # envVars:
+    #   GENERIC_AUTHORIZATION_ENDPOINT: https://authentik.${EXTERNAL_DOMAIN}/application/o/authorize/
+    #   GENERIC_TOKEN_ENDPOINT: https://authentik.${EXTERNAL_DOMAIN}/application/o/token/
+    #   GENERIC_USERINFO_ENDPOINT: https://authentik.${EXTERNAL_DOMAIN}/application/o/userinfo/
+    #   GENERIC_SCOPE: openid profile email litellm_role
+    #   PROXY_BASE_URL: https://litellm.${EXTERNAL_DOMAIN}
+    #   PROXY_LOGOUT_URL: https://authentik.${EXTERNAL_DOMAIN}/application/o/litellm/end-session/
+    #   GENERIC_ROLE_MAPPINGS_GROUP_CLAIM: groups
+    #   GENERIC_ROLE_MAPPINGS_DEFAULT_ROLE: internal_user
+    #   GENERIC_USER_FIRST_NAME_ATTRIBUTE: given_name
+    #   GENERIC_USER_ID_ATTRIBUTE: sub
+    #   GENERIC_USER_ROLE_ATTRIBUTE: litellm_role
+    #   GENERIC_USER_EMAIL_ATTRIBUTE: email
+    #   GENERIC_USER_DISPLAY_NAME_ATTRIBUTE: preferred_username
+    #   AUTO_REDIRECT_UI_LOGIN_TO_SSO: true
+    #   GITHUB_COPILOT_TOKEN_DIR: /data/github_copilot
+    #   LITELLM_MODE: PRODUCTION
+    #   SMTP_HOST: maddy.maddy.svc.cluster.local
+    #   SMTP_PORT: 25
+    #   SMTP_TLS: "False"
+    #   SMTP_SENDER_EMAIL: no-reply@${EXTERNAL_DOMAIN}
+    #   # Presidio PII guardrail backends (see apps/base/presidio)
+    #   PRESIDIO_ANALYZER_API_BASE: http://presidio-analyzer.presidio.svc.cluster.local
+    #   PRESIDIO_ANONYMIZER_API_BASE: http://presidio-anonymizer.presidio.svc.cluster.local
+    #   CHECKPOINT_DISABLE: 1
+    #   LITELLM_OTEL_V2: true
+    #   LANGFUSE_HOST: &langfuse http://langfuse-web.langfuse.svc.cluster.local:3000
+    #   LANGFUSE_OTEL_HOST: *langfuse
+    #   LITELLM_OTEL_LANGFUSE_SPAN_SCOPE: llm_only
+    #   LITELLM_OTEL_LANGFUSE_DESTINATION_SPAN_SCOPE: llm_only
+    #   OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT: span_only
+    #
+    # proxyConfigMap:
+    #   create: false
+    #   name: litellm-proxy-config
+    #   key: config.yaml
+    #
+    # # Mount the video poll header callback next to config.yaml so
+    # # litellm_settings.callbacks can resolve it (resources/video_poll_headers.py)
+    # volumes:
+    #   - name: litellm-callbacks
+    #     configMap:
+    #       name: litellm-proxy-config
+    #       items:
+    #         - key: video_poll_headers.py
+    #           path: video_poll_headers.py
+    # volumeMounts:
+    #   - name: litellm-callbacks
+    #     mountPath: /etc/litellm/video_poll_headers.py
+    #     subPath: video_poll_headers.py
+    #
+    # resources:
+    #   requests:
+    #     cpu: 300m
+    #     memory: &memory 2Gi
+    #   limits:
+    #     memory: *memory
