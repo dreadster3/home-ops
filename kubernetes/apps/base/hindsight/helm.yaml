@@ -47,8 +47,8 @@ spec:
         HINDSIGHT_API_MCP_STATELESS: true
         HINDSIGHT_API_LLM_OUTPUT_LANGUAGE: english
 
-        HINDSIGHT_API_LLM_BASE_URL: &api http://litellm.litellm.svc.cluster.local:4000/v1
-        HINDSIGHT_API_LITELLM_API_BASE: &url http://litellm.litellm.svc.cluster.local:4000
+        HINDSIGHT_API_LLM_BASE_URL: &api http://litellm-gateway.litellm.svc.cluster.local:4000/v1
+        HINDSIGHT_API_LITELLM_API_BASE: &url http://litellm-gateway.litellm.svc.cluster.local:4000
 
         # Models are Hindsight LANE names, sent to the litellm proxy. Hindsight runs the
         # litellm SDK in-process, so the prefix must resolve to a backend that honors

@@ -3,6 +3,11 @@ kind: HTTPRoute
 metadata:
   name: litellm
   namespace: litellm
+# Recreates the litellm chart's ingress.yaml path table (chart 1.112.3) for
+# Envoy Gateway. Precedence is Exact > RegularExpression > PathPrefix
+# (longest first), so the catch-all "/" rule only gets what nothing else
+# matches. Keep the gateway prefixes in sync with the chart's
+# $gatewayPrefixGroups on chart upgrades (litellm/runtime/gateway/routes/allowlist.py).
 spec:
   parentRefs:
     - name: envoy-internal
@@ -10,6 +15,416 @@ spec:
   hostnames:
     - litellm.${INTERNAL_DOMAIN}
   rules:
-    - backendRefs:
-        - name: litellm
+
+    # Static dashboard (Next.js export). The regex serves the root-level
+    # <route>.txt RSC/flight payloads the client router fetches on soft
+    # navigation — without it the login flow spins in a redirect loop.
+    - matches:
+        - path:
+            type: Exact
+            value: /
+        - path:
+            type: Exact
+            value: /favicon.ico
+        - path:
+            type: PathPrefix
+            value: /litellm-asset-prefix
+        - path:
+            type: PathPrefix
+            value: /_next
+        - path:
+            type: PathPrefix
+            value: /ui
+        - path:
+            type: RegularExpression
+            value: '^/[^/]+\.txt$'
+      backendRefs:
+        - name: litellm-ui
+          port: 3000
+
+    # Gateway-only exact paths (/test/* children stay on backend)
+    - matches:
+        - path:
+            type: Exact
+            value: /test
+        - path:
+            type: Exact
+            value: /debug/memory/summary
+        - path:
+            type: Exact
+            value: /eu_jev/v1/systemone
+      backendRefs:
+        - name: litellm-gateway
           port: 4000
+
+    # Gateway data plane (max 8 matches per rule)
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /chat
+        - path:
+            type: PathPrefix
+            value: /v1/chat
+        - path:
+            type: PathPrefix
+            value: /completions
+        - path:
+            type: PathPrefix
+            value: /v1/completions
+        - path:
+            type: PathPrefix
+            value: /embeddings
+        - path:
+            type: PathPrefix
+            value: /v1/embeddings
+        - path:
+            type: PathPrefix
+            value: /moderations
+        - path:
+            type: PathPrefix
+            value: /v1/moderations
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /audio
+        - path:
+            type: PathPrefix
+            value: /v1/audio
+        - path:
+            type: PathPrefix
+            value: /images
+        - path:
+            type: PathPrefix
+            value: /v1/images
+        - path:
+            type: PathPrefix
+            value: /files
+        - path:
+            type: PathPrefix
+            value: /v1/files
+        - path:
+            type: PathPrefix
+            value: /batches
+        - path:
+            type: PathPrefix
+            value: /v1/batches
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /fine_tuning
+        - path:
+            type: PathPrefix
+            value: /v1/fine_tuning
+        - path:
+            type: PathPrefix
+            value: /fine-tuning
+        - path:
+            type: PathPrefix
+            value: /v1/fine-tuning
+        - path:
+            type: PathPrefix
+            value: /responses
+        - path:
+            type: PathPrefix
+            value: /v1/responses
+        - path:
+            type: PathPrefix
+            value: /threads
+        - path:
+            type: PathPrefix
+            value: /v1/threads
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /assistants
+        - path:
+            type: PathPrefix
+            value: /v1/assistants
+        - path:
+            type: PathPrefix
+            value: /vector_stores
+        - path:
+            type: PathPrefix
+            value: /v1/vector_stores
+        - path:
+            type: PathPrefix
+            value: /models
+        - path:
+            type: PathPrefix
+            value: /v1/models
+        - path:
+            type: PathPrefix
+            value: /messages
+        - path:
+            type: PathPrefix
+            value: /v1/messages
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /a2a
+        - path:
+            type: PathPrefix
+            value: /v1/a2a
+        - path:
+            type: PathPrefix
+            value: /rerank
+        - path:
+            type: PathPrefix
+            value: /v1/rerank
+        - path:
+            type: PathPrefix
+            value: /decisions
+        - path:
+            type: PathPrefix
+            value: /v1/decisions
+        - path:
+            type: PathPrefix
+            value: /systemone
+        - path:
+            type: PathPrefix
+            value: /v1/systemone
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /extraction
+        - path:
+            type: PathPrefix
+            value: /v1/extraction
+        - path:
+            type: PathPrefix
+            value: /ocr
+        - path:
+            type: PathPrefix
+            value: /v1/ocr
+        - path:
+            type: PathPrefix
+            value: /rag
+        - path:
+            type: PathPrefix
+            value: /v1/rag
+        - path:
+            type: PathPrefix
+            value: /video
+        - path:
+            type: PathPrefix
+            value: /v1/video
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /videos
+        - path:
+            type: PathPrefix
+            value: /v1/videos
+        - path:
+            type: PathPrefix
+            value: /search
+        - path:
+            type: PathPrefix
+            value: /v1/search
+        - path:
+            type: PathPrefix
+            value: /containers
+        - path:
+            type: PathPrefix
+            value: /v1/containers
+        - path:
+            type: PathPrefix
+            value: /realtime
+        - path:
+            type: PathPrefix
+            value: /v1/realtime
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /live/sessions
+        - path:
+            type: PathPrefix
+            value: /v1/live/sessions
+        - path:
+            type: PathPrefix
+            value: /v1/skills
+        - path:
+            type: PathPrefix
+            value: /v1/indexes
+        - path:
+            type: PathPrefix
+            value: /v1/evals
+        - path:
+            type: PathPrefix
+            value: /v2/rerank
+        - path:
+            type: PathPrefix
+            value: /v1beta
+        - path:
+            type: PathPrefix
+            value: /v1/memory
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /openai
+        - path:
+            type: PathPrefix
+            value: /engines
+        - path:
+            type: PathPrefix
+            value: /queue/chat
+        - path:
+            type: PathPrefix
+            value: /api/event_logging
+        - path:
+            type: PathPrefix
+            value: /toolset
+        - path:
+            type: PathPrefix
+            value: /interactions
+        - path:
+            type: PathPrefix
+            value: /azure
+        - path:
+            type: PathPrefix
+            value: /anthropic
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /azure_ai
+        - path:
+            type: PathPrefix
+            value: /azure_speech
+        - path:
+            type: PathPrefix
+            value: /aws
+        - path:
+            type: PathPrefix
+            value: /bedrock
+        - path:
+            type: PathPrefix
+            value: /transcribe
+        - path:
+            type: PathPrefix
+            value: /comprehendmedical
+        - path:
+            type: PathPrefix
+            value: /cohere
+        - path:
+            type: PathPrefix
+            value: /gemini
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /google
+        - path:
+            type: PathPrefix
+            value: /gigachat
+        - path:
+            type: PathPrefix
+            value: /vertex_ai
+        - path:
+            type: PathPrefix
+            value: /vertex-ai
+        - path:
+            type: PathPrefix
+            value: /assemblyai
+        - path:
+            type: PathPrefix
+            value: /eu.assemblyai
+        - path:
+            type: PathPrefix
+            value: /fal_ai
+        - path:
+            type: PathPrefix
+            value: /deepgram
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /vllm
+        - path:
+            type: PathPrefix
+            value: /langfuse
+        - path:
+            type: PathPrefix
+            value: /mistral
+        - path:
+            type: PathPrefix
+            value: /typesafe
+        - path:
+            type: PathPrefix
+            value: /openrouter
+        - path:
+            type: PathPrefix
+            value: /nvidia_nim
+        - path:
+            type: PathPrefix
+            value: /groq
+        - path:
+            type: PathPrefix
+            value: /voyage
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /cursor
+        - path:
+            type: PathPrefix
+            value: /milvus
+        - path:
+            type: PathPrefix
+            value: /tinyfish
+        - path:
+            type: PathPrefix
+            value: /openai_passthrough
+        - path:
+            type: PathPrefix
+            value: /watsonx
+        - path:
+            type: PathPrefix
+            value: /health
+        - path:
+            type: PathPrefix
+            value: /metrics
+      backendRefs:
+        - name: litellm-gateway
+          port: 4000
+
+    # Catch-all: management API (keys, teams, SSO, MCP OAuth, UI config)
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: litellm-backend
+          port: 4001

@@ -69,7 +69,7 @@ spec:
               - name: AUDIO_TTS_ENGINE
                 value: openai
               - name: AUDIO_TTS_OPENAI_API_BASE_URL
-                value: &litellm http://litellm.litellm.svc.cluster.local:4000/v1
+                value: &litellm http://litellm-gateway.litellm.svc.cluster.local:4000/v1
               - name: AUDIO_TTS_MODEL
                 value: tts
               - name: AUDIO_TTS_VOICE

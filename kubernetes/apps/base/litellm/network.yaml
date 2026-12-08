@@ -74,6 +74,15 @@ spec:
       app.kubernetes.io/name: litellm
       app.kubernetes.io/instance: litellm
   ingress:
+    # backend -> gateway (LITELLM_GATEWAY_URL)
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: litellm
+            app.kubernetes.io/name: litellm
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": envoy
@@ -81,6 +90,10 @@ spec:
       toPorts:
         - ports:
             - port: "4000"
+              protocol: TCP
+            - port: "4001"
+              protocol: TCP
+            - port: "3000"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
@@ -132,6 +145,9 @@ spec:
       toPorts:
         - ports:
             - port: "4000"
+              protocol: TCP
+            # gateway metrics sidecar (chart ServiceMonitor)
+            - port: "4001"
               protocol: TCP
   egress:
     - toFQDNs:
