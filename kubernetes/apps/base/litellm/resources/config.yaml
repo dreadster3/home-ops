@@ -146,6 +146,13 @@ model_list:
       api_key: os.environ/DEEPSEEK_API_KEY
       order: 3
 
+  - model_name: deepseek-flash:fim
+    litellm_params:
+      model: text-completion-openai/deepseek-flash
+      api_base: https://api.deepseek.com/beta
+      api_key: os.environ/DEEPSEEK_API_KEY
+      order: 1
+
   # ===== Anthropic (direct API) =====
   - model_name: claude-fable-5.2
     model_info:
