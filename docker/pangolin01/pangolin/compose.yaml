@@ -1,6 +1,6 @@
 services:
   pangolin:
-    image: fosrl/pangolin:1.27.2@sha256:c239b2f2e84a444f67ff0f61671fe6955308fda8212a2a8009f462f44cd34796
+    image: fosrl/pangolin:1.28.1@sha256:4f691692e1a6cf2a488bc3e62de9a13bc19ad9281b55e3c475454b62342ff4cd
     container_name: pangolin
     restart: unless-stopped
     env_file: pangolin.env
