@@ -540,6 +540,14 @@ model_list:
       api_base: https://token-plan.maas.qwencloudapi.com
       api_key: os.environ/QWEN_CLOUD_API_KEY
 
+  - model_name: happywan
+    model_info:
+      mode: video_generation
+    litellm_params:
+      model: qwencloud/happywan
+      api_base: https://token-plan.maas.qwencloudapi.com
+      api_key: os.environ/QWEN_CLOUD_API_KEY
+
   - model_name: deepseek-v4.1-flash
     model_info:
       mode: chat
