@@ -20,7 +20,7 @@ patches:
       kind: Cluster
   - patch: |-
       - op: replace
-        path: /spec/values/replicaCount
+        path: /spec/values/gateway/replicaCount
         value: 1
     target:
       kind: HelmRelease

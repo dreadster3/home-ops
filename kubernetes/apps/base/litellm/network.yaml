@@ -82,14 +82,9 @@ spec:
         - ports:
             - port: "4000"
               protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            "k8s:io.kubernetes.pod.namespace": pangolin
-            app.kubernetes.io/name: pangolin
-            app.kubernetes.io/component: newt
-      toPorts:
-        - ports:
-            - port: "4000"
+            - port: "4001"
+              protocol: TCP
+            - port: "3000"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
@@ -132,6 +127,9 @@ spec:
       toPorts:
         - ports:
             - port: "4000"
+              protocol: TCP
+            # gateway metrics sidecar (chart ServiceMonitor)
+            - port: "4001"
               protocol: TCP
   egress:
     - toFQDNs:
