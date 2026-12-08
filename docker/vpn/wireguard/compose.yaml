@@ -30,7 +30,7 @@ services:
       - image: litestream/litestream:0.5.17@sha256:4b02b9859a6b6b4087d8b8944e15f7e984bd7957cba322bbeee38b0e27b9656a
         command: restore -if-db-not-exists -if-replica-exists /etc/wireguard/wg-easy.db
   litestream:
-    image: litestream/litestream:0.5.19@sha256:d079dc4d93507f3ac8c7b6a34ede85433056002eacc463f401dc5624e7fff25c
+    image: litestream/litestream:0.5.20@sha256:476fc859510fdf28362ba41919ac43e74d3a60ece4adba7db188d0e1f534587e
     restart: unless-stopped
     container_name: wg-easy-litestream
     command: replicate
