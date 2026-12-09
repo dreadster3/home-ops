@@ -111,7 +111,7 @@ task docker:help                           # List available docker tasks
 nix develop                                  # Enter dev environment
 ```
 
-Includes: flux, fluxcd-operator, kustomize, minikube, yq, gitleaks, pre-commit, vault, infisical, grafana-alloy.
+Includes: flux, fluxcd-operator, go-task, minikube, talosctl, yq, gitleaks, pre-commit, awscli2, infisical, grafana-alloy.
 
 ## Adding a New Application
 
@@ -135,6 +135,6 @@ Includes: flux, fluxcd-operator, kustomize, minikube, yq, gitleaks, pre-commit, 
 - **Ceph** runs natively on Proxmox; Kubernetes consumes it externally via Rook. Never deploy Ceph inside Kubernetes on top of Proxmox Ceph (causes ~9x storage overhead)
 - **DNS** is managed by External DNS syncing to an internal RFC2136 server — do not add manual DNS entries
 - **Ingress** is via Envoy Gateway with Gateway API (HTTPRoute/TLSRoute/TCPRoute) — not legacy Ingress resources
-- **Remote access** is via Netbird WireGuard overlay — not public internet exposure
+- **Remote access** is via the wg-easy WireGuard VPN (private access) and Pangolin tunnels (selected public services) — Netbird has been removed
 - **Per-service PGClusters** — each app has its own CloudNativePG cluster, never shared databases
 - **DECISION.md** — document any major architectural or operational decision before implementing it

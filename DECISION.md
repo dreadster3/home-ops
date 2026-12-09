@@ -47,7 +47,7 @@ Decisions made throughout the life of this project, with rationale and context.
 ## 6. Use Prometheus + Grafana + Loki + Thanos for observability
 
 - **Date:** 2026-02-22
-- **Status:** Accepted
+- **Status:** Superseded by #26 (VictoriaMetrics + VictoriaLogs, 2026-08-31)
 - **Context:** Monitoring and observability stack.
 - **Decision:** Deploy Prometheus (metrics), Grafana (dashboards), Loki (logs), and Thanos (long-term storage) as the core observability stack, with Grafana Alloy as the collector.
 - **Rationale:** Industry-standard open-source stack. Thanos provides long-term metrics retention with S3-compatible storage (Ceph ObjectStore). Alloy replaces older exporters with a unified metrics + log collector.
@@ -71,7 +71,7 @@ Decisions made throughout the life of this project, with rationale and context.
 ## 9. Deploy Netbird for remote access
 
 - **Date:** 2026-02-26
-- **Status:** Completed (PR #39)
+- **Status:** Completed (PR #39) — Superseded by #25 (Netbird removed, 2026-08-11)
 - **Context:** Remote access to internal services.
 - **Decision:** Deploy Netbird as a WireGuard-based overlay VPN for remote access.
 - **Rationale:** Provides mesh networking, NAT traversal, and per-app access control without exposing services to the public internet.
@@ -129,7 +129,7 @@ Decisions made throughout the life of this project, with rationale and context.
 ## 14. Expose services via Netbird
 
 - **Date:** 2026-04-16
-- **Status:** Completed (PR #172)
+- **Status:** Completed (PR #172) — Superseded by #25 (Netbird removed, 2026-08-11)
 - **Context:** Remote access to internal services.
 - **Decision:** Add `netbird.io/expose: true` annotation to selected HelmReleases and add Netbird ingress allow rules to `CiliumNetworkPolicy` for each exposed app.
 - **Rationale:** Since Netbird was already deployed for other services, opted to use it as a unified remote access solution (replacing Pangolin) for a single solution for everything. However, this migration is still incomplete due to some missing features on the Netbird side.
@@ -180,7 +180,7 @@ Decisions made throughout the life of this project, with rationale and context.
 ## 20. Deploy the renovate-operator for cluster-managed dependency updates
 
 - **Date:** 2026-10-04
-- **Status:** Proposed (PR #817)
+- **Status:** Completed (PR #817)
 - **Context:** Dependency updates for the cluster are currently driven by the Mend-hosted Renovate GitHub App. A CRD-based operator (mogenius/renovate-operator) runs self-hosted Renovate in-cluster with declarative scheduling, a web UI, Prometheus metrics, webhook-triggered runs, and topic-based self-service onboarding, keeping the automation bound to infrastructure under our GitOps control instead of a third-party SaaS.
 - **Decision:** Deploy the operator via its Helm chart (6.4.0, `oci://ghcr.io/mogenius/helm-charts/renovate-operator`) under `kubernetes/infrastructure/base/platform/renovate-operator`, CRDs rendered in `template` mode (helm-controller ignores Helm hooks). Authentication runs as a GitHub App through the operator's native integration: Infisical holds the App ID, installation ID and private key (`/renovate/*`), synced into a `github-app-credentials` secret via External Secrets; the operator exchanges them for short-lived installation tokens itself — no long-lived PAT exists anywhere. The single platform-wide `RenovateJob` discovers repositories tagged with the `renovate` topic, so opt-in is per-repository and does not conflict with the hosted Renovate app until we migrate a repo. UI exposed internally at `renovate.${INTERNAL_DOMAIN}` via Envoy Gateway, while webhook deliveries are published through Pangolin at `renovate-webhook.${EXTERNAL_DOMAIN}` (its own hostname, keeping `renovate.${EXTERNAL_DOMAIN}` free for the UI in case it is later opened outside; Pangolin terminates public TLS and routes `/webhook/v1/*` into the cluster; the chart's own webhook route stays off and `webhook.baseUrl` names the public delivery host so the chart allowlists it for the policy engine). GitHub hook deliveries authenticate through a random token from Infisical as the GitHub hook secret (X-Hub-Signature-256), and webhook sync auto-manages the operator hook on every discovered repository. Last-run logs and the Renovate repository cache persist on the rook-ceph object store: a declarative ObjectBucketClaim (generated bucket name, 10G cap, auto-provisioned RGW user) plus the harbor-style namespaced Kubernetes SecretStore translating the OBC's `AWS_*` keys into the chart's `access-key-id`/`secret-access-key`; the bucket name is consumed at runtime from the OBC's generated ConfigMap (`BUCKET_NAME`) through the operator's `S3_BUCKET` env, which also drives the `s3://` cache URL for executor jobs, so nothing is hardcoded except the objectstore's own fixed in-cluster RGW endpoint. In-cluster plain-http RGW endpoint with path-style, mirroring the sure/harbor pattern. The UI authenticates against authentik via OIDC by default (both clusters): the OIDC block is merged into the chart values through `HelmRelease.valuesFrom`, with the values file and client secret rendered by External Secrets from Infisical (`/renovate/OIDC_*`) — client ID, client secret and redirect targets never appear in git. Production is the base configuration, not an overlay.
 - **Rationale:** Keeps dependency automation as code in our own infrastructure — schedules, parallelism, and credentials are declarative and reviewable. The App-based flow provides 1-hour expiring installation tokens with permission scoping instead of a forever-valid PAT, and the native token lifecycle keeps ESO's role purely secret *delivery*. Topic discovery makes onboarding a repo-owner action (add a topic) with no PR against this repo; cluster-side security (policy engine allowlists, service accounts) stays with platform admins. The staged rollout (opt-in topic, hosted Renovate still active) avoids duplicated dependency PRs until we choose repositories to migrate.
@@ -225,5 +225,25 @@ Decisions made throughout the life of this project, with rationale and context.
 - **Context:** Prompts routed through LiteLLM to third-party LLM providers can contain PII (emails, phone numbers, SSNs, credit cards, IBANs, IPs). The existing `decision-model-input-screen` guardrail only *logs* `pii_request` — nothing prevents PII from leaving the cluster.
 - **Decision:** Deploy Presidio analyzer + anonymizer (official `ghcr.io/data-privacy-stack/*` images, digest-pinned, bjw-s app-template 5.3.0, 2 replicas each) in a dedicated `presidio` namespace. The analyzer bundles spaCy `en_core_web_lg` at build time; Cilium policy allows ingress only from LiteLLM and denies all egress. LiteLLM gains a `presidio-en` guardrail (`pre_call`, `default_on: false`, `output_parse_pii: true`, `presidio_language: en`) masking EMAIL_ADDRESS, PHONE_NUMBER, US_SSN, CREDIT_CARD, IBAN_CODE, IP_ADDRESS — opt-in per key/team/request. A second guardrail `presidio-mcp` (`mode: [pre_mcp_call, post_mcp_call]`, `default_on: true`, same entities, no unmasking) covers MCP tool calls through the LiteLLM MCP gateway: tool arguments are masked before reaching MCP servers and tool results (including `structuredContent`) are masked before entering the model context; `default_on` is required because MCP sub-calls do not inherit per-key/request guardrail selection. LiteLLM egress targets container port 3000, since kubeProxyReplacement socket-LB DNATs the service port before egress policy.
 - **Rationale:** Presidio is the standard open-source PII detector with a native LiteLLM guardrail integration (no custom code). Images come from the community-governed Data Privacy Stack org, which is where Presidio moved after its transition out of Microsoft; the legacy `mcr.microsoft.com/presidio-*` images are frozen for old tags only, so `ghcr.io/data-privacy-stack/presidio-*` is the current, updated source. Opt-in avoids a hard dependency on presidio for all LLM traffic and avoids masking breaking ordinary chats; `output_parse_pii` restores originals in responses (including streaming, which is buffered and re-emitted after unmasking) so masking is transparent to callers. Only high-precision regex entities are masked; NER entities (PERSON/LOCATION) are detected but not masked, to avoid false positives mangling prompts. MCP results stay masked (no `output_parse_pii` on the MCP guardrail) because unmasking would skip masking of new PII returned by tools; accepted trade-offs: masking can alter tool arguments that legitimately contain PII (e.g. a log query by email), and IP_ADDRESS masking may redact infrastructure data in MCP results. Alternative considered: extending the decision-model guardrail — rejected as probabilistic and log-only for PII.
+
+---
+
+## 25. Remove Netbird; consolidate remote access on wg-easy and Pangolin
+
+- **Date:** 2026-08-11
+- **Status:** Completed (commit `92e82adc` removed the Kubernetes helm release; `d331e233` removed the Docker Compose stack on 2026-08-16)
+- **Context:** The Netbird exposure migration (#14) remained incomplete due to missing features on the Netbird side, leaving three overlapping remote-access paths: Netbird, the wg-easy WireGuard VPN (#19), and Pangolin tunnels.
+- **Decision:** Remove Netbird entirely — both the in-cluster operator/helm release and the compose-based deployment on the VPN node. Private remote access goes through the wg-easy WireGuard VPN (no-NAT design per #19); public exposure of selected services (e.g. Renovate webhooks, Minecraft) goes through Pangolin with Newt tunnel clients.
+- **Rationale:** Consolidates remote access on the two paths that were actually in use instead of maintaining a third, partially-migrated overlay. The wg-easy stack gained external authentication, covering the access-control role Netbird was meant to fill.
+
+---
+
+## 26. Replace Prometheus/Thanos and Loki with VictoriaMetrics and VictoriaLogs
+
+- **Date:** 2026-08-31
+- **Status:** Completed (PR #616 — Loki → VictoriaLogs; PR #617 — Prometheus + Thanos → VictoriaMetrics)
+- **Context:** The observability stack from #6 (Prometheus + Thanos sidecar/object-store for metrics, distributed Loki for logs) carried significant operational and resource overhead for a home cluster: Thanos sidecar/compactor/store components plus S3 bucket management, and Loki's distributed deployment.
+- **Decision:** Deploy single-node VictoriaMetrics (metrics) and single-node VictoriaLogs (logs), fed by Grafana Alloy. Keep kube-prometheus-stack as **operator + Alertmanager only** (`prometheus.enabled: false`, `thanosRuler.enabled: false`) for CRDs, ServiceMonitors/PodMonitors, default alerting rules and Alertmanager. Grafana queries VictoriaMetrics through a Prometheus-type datasource and VictoriaLogs through the victoriametrics-logs-datasource plugin. Loki and Thanos deployments were removed.
+- **Rationale:** Single-node Victoria components replace multi-component distributed stacks with far less memory and operational surface while staying Prometheus-compatible (existing scrape configs, rules and Grafana dashboards keep working). Long-term retention no longer needs Thanos' S3 object-store pipeline.
 
 ---

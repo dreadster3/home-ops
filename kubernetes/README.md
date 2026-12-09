@@ -42,7 +42,6 @@ GitOps-managed Kubernetes cluster using [Flux](https://fluxcd.io/).
 | [Cilium](https://cilium.io/)                                    | CNI, kube-proxy replacement, WireGuard node encryption, L2 announcements for LoadBalancer IPs, Hubble observability |
 | [Envoy Gateway](https://gateway.envoyproxy.io/)                 | Kubernetes Gateway API implementation — terminates TLS and routes HTTPS traffic to all internal services            |
 | [External DNS](https://github.com/kubernetes-sigs/external-dns) | Syncs DNS records to internal RFC2136 DNS server for all HTTPRoute hostnames                                        |
-| [Netbird](https://netbird.io/)                                  | WireGuard-based overlay VPN for remote access                                                                       |
 | [Maddy](https://maddy.email/)                                   | Self-hosted SMTP relay — forwards outgoing mail from all apps                                                       |
 
 ### Security
@@ -58,23 +57,24 @@ GitOps-managed Kubernetes cluster using [Flux](https://fluxcd.io/).
 | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | [Rook/Ceph](https://rook.io/)                                                                | Connects to the **external** Proxmox-managed Ceph cluster; provides `ceph-block` and `ceph-filesystem` StorageClasses |
 | [NFS Subdir Provisioner](https://github.com/kubernetes-sigs/nfs-subdir-external-provisioner) | NFS-backed persistent volumes                                                                                         |
-| Local Path                                                                                   | Node-local storage for latency-sensitive workloads (e.g. Vault Raft)                                                  |
+| Local Path                                                                                   | Node-local persistent storage                                                                                           |
 
 ### Databases
 
 | Component                                   | Description                                                                                             |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | [CloudNativePG](https://cloudnative-pg.io/) | PostgreSQL operator — each app gets its own managed cluster                                             |
-| [DragonflyDB](https://dragonflydb.io/)      | High-performance Redis-compatible cache — a single centralized 2-replica instance in the `dragonfly` namespace, shared by Harbor, Immich, LiteLLM, Netbox, OpenWebUI, Paperless and Searxng |
+| [DragonflyDB](https://dragonflydb.io/)      | High-performance Redis-compatible cache — a single centralized 2-replica instance in the `dragonfly` namespace, shared by Harbor, Immich, Langfuse, LiteLLM, Netbox, OpenWebUI, Paperless and Searxng |
+| [ClickHouse Operator](https://github.com/ClickHouse/clickhouse-operator) | ClickHouse operator — manages the ClickHouse cluster used by Langfuse                                     |
 
 ### Observability
 
 | Component                                                           | Description                                      |
 | ------------------------------------------------------------------- | ------------------------------------------------ |
-| [Prometheus](https://prometheus.io/)                                | Metrics collection and alerting                  |
+| [Prometheus Operator](https://prometheus-operator.dev/)             | kube-prometheus-stack (operator + Alertmanager only, Prometheus server disabled) — ServiceMonitors, PodMonitors and alerting rules |
+| [VictoriaMetrics](https://victoriametrics.com/)                     | Long-term metrics storage (single-node, Prometheus-compatible)                                                       |
+| [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/)      | Log aggregation and storage (single-node)                                                                            |
 | [Grafana](https://grafana.com/)                                     | Dashboards for cluster and application metrics   |
-| [Loki](https://grafana.com/oss/loki/)                               | Log aggregation                                  |
-| [Thanos](https://thanos.io/)                                        | Long-term Prometheus metrics storage             |
 | [Grafana Alloy](https://grafana.com/oss/alloy/)                     | Metrics and log collector/forwarder              |
 | [Metrics Server](https://github.com/kubernetes-sigs/metrics-server) | Resource usage metrics for HPA and `kubectl top` |
 | [KRR](https://github.com/robusta-dev/krr)                           | Kubernetes resource recommendations              |
@@ -85,6 +85,7 @@ GitOps-managed Kubernetes cluster using [Flux](https://fluxcd.io/).
 | ------------------------------------------------ | --------------------------------------------------------------------------- |
 | [Flux](https://fluxcd.io/)                       | GitOps continuous delivery — watches this repo and reconciles cluster state |
 | [Reloader](https://github.com/stakater/Reloader) | Automatically rolls deployments when ConfigMaps or Secrets change           |
+| [Renovate Operator](https://github.com/mogenius/renovate-operator) | Self-hosted Renovate for cluster-managed dependency updates (GitHub App auth, authentik OIDC) |
 
 ## Applications
 
@@ -99,6 +100,9 @@ All apps are exposed internally via Envoy Gateway (HTTPS, TLS terminated) with i
 | [Joplin](https://joplinapp.org/)                          | Note-taking app with end-to-end encryption sync server                                       |
 | [Open WebUI](https://openwebui.com/)                      | Web interface for LLMs (Ollama) with SSO                                                     |
 | [LiteLLM](https://docs.litellm.ai/)                       | LLM proxy gateway — unified API across multiple providers (backed by PostgreSQL + Dragonfly) |
+| [Langfuse](https://langfuse.com/)                         | LLM observability and tracing — wired into LiteLLM (backed by PostgreSQL + ClickHouse + Dragonfly) |
+| [Hindsight](https://github.com/vectorize-io/hindsight)    | Memory bank for coding agents — retains and recalls project knowledge across sessions          |
+| [Presidio](https://microsoft.github.io/presidio/)         | PII detection and masking — opt-in chat and always-on MCP guardrails for LiteLLM               |
 | [ToolHive](https://github.com/stacks-tools/toolhive)      | MCP server runtime and operator — manages MCP servers as Kubernetes resources                |
 | [n8n](https://n8n.io/)                                    | Workflow automation and integration platform                                                 |
 | [Searxng](https://docs.searxng.org/)                      | Privacy-respecting meta search engine                                                        |
