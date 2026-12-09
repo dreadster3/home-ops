@@ -69,7 +69,7 @@ spec:
             resources:
               requests:
                 cpu: 500m
-                memory: &analyzerMemory 1.5Gi
+                memory: &analyzerMemory 1920Mi
               limits:
                 memory: *analyzerMemory
         pod: &securityContext

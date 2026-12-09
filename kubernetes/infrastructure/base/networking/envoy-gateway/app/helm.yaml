@@ -29,5 +29,13 @@ spec:
           kubernetes:
             deploy:
               type: GatewayNamespace
+    deployment:
+      envoyGateway:
+        resources:
+          requests:
+            cpu: 100m
+            memory: &memory 256Mi
+          limits:
+            memory: *memory
     global:
       imageRegistry: mirror.gcr.io

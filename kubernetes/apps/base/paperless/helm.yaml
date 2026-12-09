@@ -89,9 +89,9 @@ spec:
             resources:
               requests:
                 cpu: 750m
-                memory: 1.5Gi
+                memory: &memory 1435Mi
               limits:
-                memory: 2.5Gi
+                memory: *memory
             probes:
               liveness:
                 enabled: true
@@ -195,9 +195,9 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 512Mi
+                memory: &memory 64Mi
               limits:
-                memory: 1Gi
+                memory: *memory
         pod:
           # gotenberg image runs as non-root user `gotenberg` (UID 1001) by default.
           securityContext:

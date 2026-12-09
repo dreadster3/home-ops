@@ -5,3 +5,8 @@ metadata:
 spec:
   remoteUrl: https://docs.siderolabs.com/mcp
   transport: streamable-http
+  resources:
+    requests:
+      memory: &memory 48Mi
+    limits:
+      memory: *memory

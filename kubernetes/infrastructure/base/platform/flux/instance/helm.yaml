@@ -62,3 +62,54 @@ spec:
                 value: --watch-configs-label-selector=owner!=helm
             target:
               kind: Deployment
+          - # Right-sized from 7d peaks (was 64Mi/512Mi distribution defaults)
+            patch: |
+              - op: replace
+                path: /spec/template/spec/containers/0/resources/requests/memory
+                value: 288Mi
+              - op: replace
+                path: /spec/template/spec/containers/0/resources/limits/memory
+                value: 288Mi
+            target:
+              kind: Deployment
+              name: helm-controller
+          - patch: |
+              - op: replace
+                path: /spec/template/spec/containers/0/resources/requests/memory
+                value: 240Mi
+              - op: replace
+                path: /spec/template/spec/containers/0/resources/limits/memory
+                value: 240Mi
+            target:
+              kind: Deployment
+              name: kustomize-controller
+          - patch: |
+              - op: replace
+                path: /spec/template/spec/containers/0/resources/requests/memory
+                value: 272Mi
+              - op: replace
+                path: /spec/template/spec/containers/0/resources/limits/memory
+                value: 272Mi
+            target:
+              kind: Deployment
+              name: source-controller
+          - patch: |
+              - op: replace
+                path: /spec/template/spec/containers/0/resources/requests/memory
+                value: 96Mi
+              - op: replace
+                path: /spec/template/spec/containers/0/resources/limits/memory
+                value: 96Mi
+            target:
+              kind: Deployment
+              name: notification-controller
+          - patch: |
+              - op: replace
+                path: /spec/template/spec/containers/0/resources/requests/memory
+                value: 80Mi
+              - op: replace
+                path: /spec/template/spec/containers/0/resources/limits/memory
+                value: 80Mi
+            target:
+              kind: Deployment
+              name: source-watcher

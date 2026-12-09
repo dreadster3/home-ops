@@ -222,10 +222,9 @@ spec:
             resources:
               requests:
                 cpu: 2000m
-                # NOTE: Difference between memory usage for HPA
-                memory: 1.8Gi
+                memory: &memory 1.8Gi
               limits:
-                memory: 2.5Gi
+                memory: *memory
             securityContext: *securityContext
         pod:
           securityContext: *podSecurityContext

@@ -34,7 +34,7 @@ spec:
       resources:
         requests:
           cpu: 120m
-          memory: &memory 1700Mi
+          memory: &memory 1861Mi
         limits:
           memory: *memory
       extraPorts:
@@ -51,9 +51,9 @@ spec:
       resources:
         requests:
           cpu: 10m
-          memory: 50Mi
+          memory: &memory 50Mi
         limits:
-          memory: 50Mi
+          memory: *memory
     controller:
       podAnnotations:
         reloader.stakater.com/auto: "true"

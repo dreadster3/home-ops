@@ -68,7 +68,7 @@ spec:
     resources:
       requests:
         cpu: 120m
-        memory: &memory 450Mi
+        memory: &memory 563Mi
       limits:
         memory: *memory
 

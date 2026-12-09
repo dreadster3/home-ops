@@ -97,7 +97,7 @@ spec:
         resources:
           requests:
             cpu: 100m
-            memory: &memory 2Gi
+            memory: &memory 1312Mi
           limits:
             memory: *memory
 
@@ -135,7 +135,7 @@ spec:
         resources:
           requests:
             cpu: 800m
-            memory: &memory 3Gi
+            memory: &memory 2320Mi
           limits:
             memory: *memory
         settings:
@@ -153,7 +153,7 @@ spec:
         resources:
           requests:
             cpu: 100m
-            memory: &memory 256Mi
+            memory: &memory 320Mi
           limits:
             memory: *memory
 

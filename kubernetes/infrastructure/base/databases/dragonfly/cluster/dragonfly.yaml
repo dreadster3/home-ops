@@ -38,14 +38,13 @@ spec:
       name: dragonfly-credentials
       key: DRAGONFLY_PASSWORD
   resources:
-    # Aggregated footprint of the previous per-app instances; memory pinned
-    # at 2Gi with requests == limits so MAX_MEMORY (derived from limits)
-    # has a stable size
+    # Right-sized from 7d peaks (~640Mi); 1Gi is dragonfly's minimum viable
+    # size. requests == limits keeps MAX_MEMORY (derived from limits) stable
     requests:
       cpu: 150m
-      memory: 2Gi
+      memory: &memory 1Gi
     limits:
-      memory: 2Gi
+      memory: *memory
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor

@@ -27,7 +27,7 @@ spec:
     resources:
       requests:
         cpu: 135m
-        memory: &memory 600Mi
+        memory: &memory 500Mi
       limits:
         memory: *memory
     ipam:
@@ -72,7 +72,7 @@ spec:
         resources:
           requests:
             cpu: 5m
-            memory: &memory 40Mi
+            memory: &memory 50Mi
           limits:
             memory: *memory
       ui:

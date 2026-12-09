@@ -31,3 +31,9 @@ spec:
   values:
     manager:
       replicas: 1
+      resources:
+        requests:
+          cpu: 10m
+          memory: &memory 160Mi
+        limits:
+          memory: *memory

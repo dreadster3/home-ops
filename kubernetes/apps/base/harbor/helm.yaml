@@ -39,7 +39,7 @@ spec:
       secretName: harbor-token-encryption
       resources:
         requests:
-          memory: &memory 320Mi
+          memory: &memory 192Mi
           cpu: 5m
         limits:
           memory: *memory
@@ -56,7 +56,7 @@ spec:
         - stdout
       resources:
         requests:
-          memory: &memory 150Mi
+          memory: &memory 112Mi
           cpu: 5m
         limits:
           memory: *memory
@@ -74,7 +74,7 @@ spec:
       registry:
         resources:
           requests:
-            memory: &memory 256Mi
+            memory: &memory 176Mi
             cpu: 5m
           limits:
             memory: *memory
@@ -107,9 +107,9 @@ spec:
       resources:
         requests:
           cpu: 5m
-          memory: 256Mi
+          memory: &memory 528Mi
         limits:
-          memory: 1280Mi
+          memory: *memory
 
     expose:
       type: route

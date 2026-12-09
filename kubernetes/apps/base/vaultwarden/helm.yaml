@@ -71,7 +71,7 @@ spec:
             resources:
               requests:
                 cpu: 5m
-                memory: &memory 168Mi
+                memory: &memory 224Mi
               limits:
                 memory: *memory
         pod:
