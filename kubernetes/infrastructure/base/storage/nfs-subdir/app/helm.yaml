@@ -4,7 +4,7 @@ metadata:
   name: nfs-subdir
   namespace: nfs-subdir
 spec:
-  interval: 24h
+  interval: 1h
   url: https://kubernetes-sigs.github.io/nfs-subdir-external-provisioner
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2

@@ -3,7 +3,7 @@ kind: OCIRepository
 metadata:
   name: toolhive-operator
 spec:
-  interval: 15m
+  interval: 24h
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy

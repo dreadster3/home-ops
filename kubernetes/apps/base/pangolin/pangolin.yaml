@@ -4,7 +4,7 @@ metadata:
   name: fossorial
   namespace: pangolin
 spec:
-  interval: 24h
+  interval: 1h
   url: https://charts.fossorial.io
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2

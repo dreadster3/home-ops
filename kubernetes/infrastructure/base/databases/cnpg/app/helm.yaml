@@ -9,7 +9,7 @@ metadata:
   name: cnpg
   namespace: cnpg-system
 spec:
-  interval: 24h
+  interval: 1h
   url: https://cloudnative-pg.github.io/charts
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2

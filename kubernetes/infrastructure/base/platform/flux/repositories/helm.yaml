@@ -4,5 +4,5 @@ metadata:
   name: bjw-s
   namespace: flux-system
 spec:
-  interval: 24h
+  interval: 1h
   url: https://bjw-s-labs.github.io/helm-charts

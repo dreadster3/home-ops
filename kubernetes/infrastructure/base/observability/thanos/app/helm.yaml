@@ -4,7 +4,7 @@ metadata:
   name: thanos
   namespace: monitoring
 spec:
-  interval: 24h
+  interval: 1h
   url: oci://registry-1.docker.io/bitnamicharts/thanos
   ref:
     semver: 17.x

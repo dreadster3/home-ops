@@ -4,7 +4,7 @@ metadata:
   name: redis-operator
   namespace: redis-operator
 spec:
-  interval: 24h
+  interval: 1h
   url: https://ot-container-kit.github.io/helm-charts/
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2

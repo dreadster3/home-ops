@@ -9,7 +9,7 @@ metadata:
   name: metrics-server
   namespace: metrics-server
 spec:
-  interval: 24h
+  interval: 1h
   url: https://kubernetes-sigs.github.io/metrics-server/
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2

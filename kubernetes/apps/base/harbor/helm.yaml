@@ -4,7 +4,7 @@ metadata:
   name: harbor
   namespace: harbor
 spec:
-  interval: 24h
+  interval: 1h
   url: https://helm.goharbor.io
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2

@@ -4,7 +4,7 @@ metadata:
   name: langfuse
   namespace: langfuse
 spec:
-  interval: 24h
+  interval: 1h
   url: https://langfuse.github.io/langfuse-k8s
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2

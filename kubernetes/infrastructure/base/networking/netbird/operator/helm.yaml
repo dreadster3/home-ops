@@ -4,7 +4,7 @@ metadata:
   name: netbird-operator
   namespace: netbird
 spec:
-  interval: 24h
+  interval: 1h
   url: https://netbirdio.github.io/kubernetes-operator
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
