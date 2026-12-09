@@ -375,6 +375,21 @@ model_list:
       prompt_cache_options:
         mode: implicit
 
+  # ===== Google direct API =====
+  - model_name: gemma-4-26b-a4b-it
+    model_info:
+      supports_none_reasoning_effort: false
+      supports_minimal_reasoning_effort: true
+      supports_low_reasoning_effort: false
+      supports_medium_reasoning_effort: false
+      supports_high_reasoning_effort: true
+      supports_xhigh_reasoning_effort: false
+      supports_max_reasoning_effort: false
+    litellm_params:
+      model: gemini/gemma-4-26b-a4b-it
+      api_key: os.environ/GEMINI_API_KEY
+
+  # ===== ZAI direct API =====
   - model_name: glm-5.3
     model_info: &zai-glm-53
       supports_none_reasoning_effort: false
