@@ -33,38 +33,29 @@ spec:
           - /usr/share/postgresql/18/
 
   bootstrap:
-    initdb:
+    recovery:
+      source: backup
       database: immich
       owner: immich
       secret:
         name: immich-cluster-credentials
-      import:
-        type: microservice
-        databases:
-          - immich
-        source:
-          externalCluster: immich-cluster-old
+      recoveryTarget:
+        targetTime: "2026-12-04 00:02:04.00000+00"
+
   externalClusters:
-    - name: immich-cluster-old
-      connectionParameters:
-        host: immich-cluster-old-rw
-        user: immich
-      password:
-        name: immich-cluster-credentials
-        key: password
-    # - name: backup
-    #   plugin:
-    #     name: barman-cloud.cloudnative-pg.io
-    #     parameters:
-    #       barmanObjectName: backup-store
-    #       serverName: immich-cluster
+    - name: backup
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: backup-store
+          serverName: immich-cluster-vchord
 
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
       parameters:
         barmanObjectName: backup-store
-        serverName: immich-cluster-vchord
+        serverName: immich-cluster-vchord-2
 
   monitoring:
     enablePodMonitor: true
