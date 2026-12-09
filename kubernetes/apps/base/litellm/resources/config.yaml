@@ -788,6 +788,30 @@ model_list:
       order: 2
       # OpenAI automatic (implicit) prompt caching applies via OpenRouter
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
+  - model_name: muse-ember-1.1
+    model_info:
+      supports_function_calling: true
+      supports_parallel_function_calling: true
+      supports_pdf_input: true
+      supports_prompt_caching: true
+      supports_reasoning: true
+      supports_response_schema: true
+      supports_system_messages: true
+      supports_tool_choice: true
+      supports_vision: true
+      supports_web_search: true
+
+      supports_none_reasoning_effort: false
+      supports_minimal_reasoning_effort: true
+      supports_low_reasoning_effort: true
+      supports_medium_reasoning_effort: true
+      supports_high_reasoning_effort: true
+      supports_xhigh_reasoning_effort: true
+      supports_max_reasoning_effort: true
+    litellm_params:
+      model: openrouter/meta/muse-ember-1.1:free
+      api_key: os.environ/OPENROUTER_API_KEY
+      order: 1
 
   # - model_name: openrouter/minimax/minimax-m3.1-flash
   #   model_info: &minimax-m31-flash
