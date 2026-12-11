@@ -71,7 +71,7 @@ services:
 
   db:
     container_name: infisical-db
-    image: postgres:18.7-alpine@sha256:2d23e1828a950d3b8fa98f483f819d564cddbf2fb8f17febe3c85a3dbc1bb7d7
+    image: postgres:19.0-alpine@sha256:d0397d4fd599550119929e49c56ee445ebf1cc0aaad62fbe70988c39eed7992d
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER}
