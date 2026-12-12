@@ -13,9 +13,8 @@ spec:
     - name: envoy-internal
       namespace: envoy
   hostnames:
-    - litellm.${INTERNAL_DOMAIN}
+    - litellm.${EXTERNAL_DOMAIN}
   rules:
-
     # Static dashboard (Next.js export). The regex serves the root-level
     # <route>.txt RSC/flight payloads the client router fetches on soft
     # navigation — without it the login flow spins in a redirect loop.

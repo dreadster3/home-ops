@@ -112,7 +112,7 @@ spec:
     route:
       main:
         hostnames:
-          - termix.${INTERNAL_DOMAIN}
+          - termix.${EXTERNAL_DOMAIN}
         parentRefs:
           - name: envoy-internal
             namespace: envoy

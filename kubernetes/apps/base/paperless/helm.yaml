@@ -44,8 +44,8 @@ spec:
               USERMAP_GID: 4100
               PAPERLESS_TIME_ZONE: Europe/Lisbon
               PAPERLESS_DBENGINE: postgresql
-              PAPERLESS_ALLOWED_HOSTS: paperless.${INTERNAL_DOMAIN},paperless.${EXTERNAL_DOMAIN},docs.${ALTERNATE_EXTERNAL_DOMAIN}
-              PAPERLESS_CORS_ALLOWED_HOSTS: &domains https://paperless.${INTERNAL_DOMAIN},https://paperless.${EXTERNAL_DOMAIN},https://docs.${ALTERNATE_EXTERNAL_DOMAIN}
+              PAPERLESS_ALLOWED_HOSTS: paperless.${EXTERNAL_DOMAIN},docs.${ALTERNATE_EXTERNAL_DOMAIN}
+              PAPERLESS_CORS_ALLOWED_HOSTS: &domains https://paperless.${EXTERNAL_DOMAIN},https://docs.${ALTERNATE_EXTERNAL_DOMAIN}
               PAPERLESS_CSRF_TRUSTED_ORIGINS: *domains
               PAPERLESS_OCR_LANGUAGE: eng+por
               PAPERLESS_OCR_LANGUAGES: eng por
@@ -111,6 +111,7 @@ spec:
                   periodSeconds: 10
                   timeoutSeconds: 5
                   failureThreshold: 30
+                  initialDelaySeconds: 30
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
@@ -230,7 +231,7 @@ spec:
     route:
       main:
         hostnames:
-          - paperless.${INTERNAL_DOMAIN}
+          - paperless.${EXTERNAL_DOMAIN}
         parentRefs:
           - name: envoy-internal
             namespace: envoy

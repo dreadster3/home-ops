@@ -247,3 +247,13 @@ Decisions made throughout the life of this project, with rationale and context.
 - **Rationale:** Single-node Victoria components replace multi-component distributed stacks with far less memory and operational surface while staying Prometheus-compatible (existing scrape configs, rules and Grafana dashboards keep working). Long-term retention no longer needs Thanos' S3 object-store pipeline.
 
 ---
+
+## 27. Serve internal and external domains on a single Envoy gateway (split-horizon DNS)
+
+- **Date:** 2026-12-12
+- **Status:** Accepted
+- **Context:** Externally exposed services are moving from `${INTERNAL_DOMAIN}` to `${EXTERNAL_DOMAIN}`. Split-horizon DNS will resolve those names to Envoy inside the LAN while public DNS keeps pointing at the external entrypoint (Pangolin); purely internal services stay on `${INTERNAL_DOMAIN}`. The open question was whether to add a dedicated `envoy-external` Gateway or extend `envoy-internal`.
+- **Decision:** Keep the single `envoy-internal` Gateway. Add `*.${EXTERNAL_DOMAIN}` HTTP and HTTPS listeners (HTTPS terminates a new Let's Encrypt wildcard cert `external-domain-tls`), extend the `https-redirect` route to the new HTTP listener, and give external-dns a second `--domain-filter=${EXTERNAL_DOMAIN}` so one RFC2136 instance manages both zones. The LDAPS listener stays internal-only.
+- **Rationale:** Envoy routes by `:authority`, so hostname-scoped listeners expose only matching routes — a second gateway adds no isolation. Both traffic paths already converge on the same Envoy (the Pangolin newt client runs in-cluster), and the shared Client/BackendTrafficPolicy targets all Gateways. A second gateway would cost another LB IP, Envoy deployment and cert, plus `parentRefs` migration across ~15 apps. Alternative considered: dedicated `envoy-external` gateway — rejected for now; revisit if internet-facing traffic needs a distinct XFF trust posture (per-gateway `trustedCIDRs`) or independent scaling/blast radius.
+
+---

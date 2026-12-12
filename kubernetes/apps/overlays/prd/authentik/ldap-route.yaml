@@ -9,7 +9,7 @@ spec:
       namespace: envoy
       sectionName: ldaps
   hostnames:
-    - authentik.${INTERNAL_DOMAIN}
+    - authentik.${EXTERNAL_DOMAIN}
   rules:
     - backendRefs:
         - name: ak-outpost-ldap

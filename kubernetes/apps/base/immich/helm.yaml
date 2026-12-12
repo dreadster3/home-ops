@@ -281,8 +281,7 @@ spec:
     route:
       main:
         hostnames:
-          - immich.${INTERNAL_DOMAIN}
-          - photos.${INTERNAL_DOMAIN}
+          - immich.${EXTERNAL_DOMAIN}
         parentRefs:
           - name: envoy-internal
             namespace: envoy
