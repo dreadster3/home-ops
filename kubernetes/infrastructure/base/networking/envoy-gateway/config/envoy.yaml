@@ -129,6 +129,9 @@ spec:
     - name: envoy-internal
       namespace: envoy
       sectionName: http
+    - name: envoy-internal
+      namespace: envoy
+      sectionName: http-external
   rules:
     - filters:
         - type: RequestRedirect

@@ -97,6 +97,15 @@ spec:
               protocol: TCP
     - toFQDNs:
         - matchName: authentik.${EXTERNAL_DOMAIN}
+    # SSO via authentik through Envoy: socket-LB DNATs service port 443 to container port 10443
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: envoy
+            app.kubernetes.io/name: envoy
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: maddy

@@ -181,7 +181,7 @@ spec:
       - name: DB_WAIT_DEBUG
         value: "1"
       - name: SOCIAL_AUTH_OIDC_OIDC_ENDPOINT
-        value: https://authentik.${INTERNAL_DOMAIN}/application/o/netbox
+        value: https://authentik.${EXTERNAL_DOMAIN}/application/o/netbox
       - name: SOCIAL_AUTH_OIDC_KEY
         valueFrom:
           secretKeyRef:
@@ -197,4 +197,4 @@ spec:
       - name: SOCIAL_AUTH_OIDC_USERNAME_KEY
         value: preferred_username
       - name: LOGOUT_REDIRECT_URL
-        value: https://authentik.${INTERNAL_DOMAIN}/application/o/netbox/end-session/
+        value: https://authentik.${EXTERNAL_DOMAIN}/application/o/netbox/end-session/

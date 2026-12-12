@@ -121,7 +121,7 @@ spec:
     route:
       main:
         hostnames:
-          - uptime.${INTERNAL_DOMAIN}
+          - uptime.${EXTERNAL_DOMAIN}
         parentRefs:
           - name: envoy-internal
             namespace: envoy

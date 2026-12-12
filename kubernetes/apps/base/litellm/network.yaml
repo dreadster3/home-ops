@@ -165,6 +165,15 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # SSO via authentik through Envoy: socket-LB DNATs service port 443 to container port 10443
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: envoy
+            app.kubernetes.io/name: envoy
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
     # Hindsight MCP gateway (agent memory)
     - toEndpoints:
         - matchLabels:

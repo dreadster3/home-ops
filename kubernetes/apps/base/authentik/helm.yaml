@@ -79,7 +79,7 @@ spec:
         main:
           enabled: true
           hostnames:
-            - authentik.${INTERNAL_DOMAIN}
+            - authentik.${EXTERNAL_DOMAIN}
           parentRefs:
             - name: envoy-internal
               namespace: envoy

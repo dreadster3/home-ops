@@ -97,7 +97,7 @@ spec:
     route:
       main:
         hostnames:
-          - vaultwarden.${INTERNAL_DOMAIN}
+          - vaultwarden.${EXTERNAL_DOMAIN}
         parentRefs:
           - name: envoy-internal
             namespace: envoy

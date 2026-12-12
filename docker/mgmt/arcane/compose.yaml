@@ -61,7 +61,7 @@ services:
       ARCANE_OIDC_ENABLED: true
       ARCANE_OIDC_AUTO_REDIRECT_TO_PROVIDER: true
       ARCANE_OIDC_PROVIDER_NAME: authentik
-      ARCANE_OIDC_ISSUER_URL: https://authentik.${INTERNAL_DOMAIN}/application/o/arcane/
+      ARCANE_OIDC_ISSUER_URL: https://authentik.${EXTERNAL_DOMAIN}/application/o/arcane/
       ARCANE_OIDC_SCOPES: openid email profile
       ARCANE_OIDC_SKIP_TLS_VERIFY: false
       ARCANE_OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}

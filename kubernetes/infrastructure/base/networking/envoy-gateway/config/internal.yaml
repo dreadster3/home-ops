@@ -27,11 +27,29 @@ spec:
       tls:
         certificateRefs:
           - kind: Secret
-            name: "internal-domain-tls"
+            name: internal-domain-tls
+    - name: http-external
+      protocol: HTTP
+      port: 80
+      hostname: "*.${EXTERNAL_DOMAIN}"
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https-external
+      protocol: HTTPS
+      port: 443
+      hostname: "*.${EXTERNAL_DOMAIN}"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: external-domain-tls
     - name: ldaps
       protocol: TLS
       port: 636
-      hostname: "authentik.${INTERNAL_DOMAIN}"
+      hostname: authentik.${EXTERNAL_DOMAIN}
       allowedRoutes:
         namespaces:
           from: Selector
@@ -44,4 +62,4 @@ spec:
         mode: Terminate
         certificateRefs:
           - kind: Secret
-            name: "internal-domain-tls"
+            name: external-domain-tls

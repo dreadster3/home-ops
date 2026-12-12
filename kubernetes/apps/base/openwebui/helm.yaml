@@ -230,7 +230,7 @@ spec:
     route:
       main:
         hostnames:
-          - openwebui.${INTERNAL_DOMAIN}
+          - openwebui.${EXTERNAL_DOMAIN}
         parentRefs:
           - name: envoy-internal
             namespace: envoy

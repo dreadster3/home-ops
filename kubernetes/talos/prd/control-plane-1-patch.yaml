@@ -6,7 +6,7 @@ cluster:
     disabled: true
   apiServer:
     extraArgs:
-      oidc-issuer-url: https://authentik.${INTERNAL_DOMAIN}/application/o/kubernetes/
+      oidc-issuer-url: https://authentik.${EXTERNAL_DOMAIN}/application/o/kubernetes/
       oidc-client-id: kubernetes
       oidc-username-claim: preferred_username
       oidc-groups-claim: groups

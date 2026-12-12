@@ -37,7 +37,7 @@ spec:
         root_url: "https://grafana.${INTERNAL_DOMAIN}"
         domain: grafana.${INTERNAL_DOMAIN}
       auth:
-        signout_redirect_url: "https://authentik.${INTERNAL_DOMAIN}/application/o/grafana/end-session/"
+        signout_redirect_url: "https://authentik.${EXTERNAL_DOMAIN}/application/o/grafana/end-session/"
       auth.generic_oauth:
         enabled: true
         auto_login: true
@@ -45,9 +45,9 @@ spec:
         client_id: "$__file{/var/run/secrets/authentik/client_id}"
         client_secret: "$__file{/var/run/secrets/authentik/client_secret}"
         scopes: "openid profile email"
-        auth_url: "https://authentik.${INTERNAL_DOMAIN}/application/o/authorize/"
-        token_url: "https://authentik.${INTERNAL_DOMAIN}/application/o/token/"
-        api_url: "https://authentik.${INTERNAL_DOMAIN}/application/o/userinfo/"
+        auth_url: "https://authentik.${EXTERNAL_DOMAIN}/application/o/authorize/"
+        token_url: "https://authentik.${EXTERNAL_DOMAIN}/application/o/token/"
+        api_url: "https://authentik.${EXTERNAL_DOMAIN}/application/o/userinfo/"
         role_attribute_path: contains(groups, 'AuthentikAdmins') && 'Admin' || 'Viewer'
 
     serviceMonitor:

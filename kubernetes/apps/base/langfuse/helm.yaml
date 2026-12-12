@@ -76,7 +76,7 @@ spec:
               name: langfuse-oidc
               key: OIDC_CLIENT_SECRET
         - name: AUTH_AUTHENTIK_ISSUER
-          value: https://authentik.${INTERNAL_DOMAIN}/application/o/langfuse/
+          value: https://authentik.${EXTERNAL_DOMAIN}/application/o/langfuse/
         # S3 endpoint from the OBC-generated configmap (Rook fills per environment);
         # overrides the chart's empty endpoint when s3.deploy=false.
         # $(S3_ENDPOINT_HOST) expands from the env entry above — keep the order.

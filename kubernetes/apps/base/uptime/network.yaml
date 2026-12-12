@@ -85,6 +85,16 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # Monitors of *.${EXTERNAL_DOMAIN} and truenas.${INTERNAL_DOMAIN} go through Envoy:
+    # socket-LB DNATs service port 443 to container port 10443
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: envoy
+            app.kubernetes.io/name: envoy
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
     # BUG: https://github.com/cilium/cilium/issues/30003
     - toEndpoints:
         - matchLabels:
