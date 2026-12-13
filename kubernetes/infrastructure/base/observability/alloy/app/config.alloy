@@ -238,7 +238,8 @@ loki.process "canary_pods" {
 
 loki.write "loki" {
 	endpoint {
-		url = "http://victoria-logs:9428/insert/loki/api/v1/push"
+		// Without _msg_field, JSON logs whose message lives under msg/message/body/event get a "missing _msg field" placeholder; first non-empty wins, leading _msg preserves originals
+		url = "http://victoria-logs:9428/insert/loki/api/v1/push?_msg_field=_msg,msg,message,body,event"
 	}
 }
 
