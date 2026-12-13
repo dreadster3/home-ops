@@ -479,14 +479,19 @@ prometheus.remote_write "prometheus" {
 }
 
 // OTEL
-otelcol.receiver.otlp "proxmox" {
+otelcol.receiver.otlp "otlp" {
 	http {
 		endpoint = "0.0.0.0:4318"
 	}
 
 	output {
 		metrics = [otelcol.exporter.prometheus.to_prom.input]
+		logs    = [otelcol.exporter.loki.to_loki.input]
 	}
+}
+
+otelcol.exporter.loki "to_loki" {
+	forward_to = [loki.write.loki.receiver]
 }
 
 otelcol.exporter.prometheus "to_prom" {
