@@ -581,7 +581,7 @@ model_list:
       supports_vision: true
       <<: *deepseek-v41-flash
     litellm_params:
-      model: openai/deepseek-v4.1-flash-1017
+      model: openai/deepseek-v4.1-flash-1214
       api_base: https://token-plan.maas.qwencloudapi.com/compatible-mode/v1
       api_key: os.environ/QWEN_CLOUD_API_KEY
       order: 2
@@ -1007,7 +1007,7 @@ model_list:
       supports_vision: true
       <<: *deepseek-v41-flash
     litellm_params:
-      model: openai/deepseek-v4.1-flash:1017-cloud
+      model: openai/deepseek-v4.1-flash:1214-cloud
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
       order: 1
