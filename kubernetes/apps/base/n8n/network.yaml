@@ -84,12 +84,12 @@ spec:
         - ports:
             - port: smtp
               protocol: TCP
+    # LiteLLM via Envoy: socket-LB DNATs service port 443 to container port 10443
     - toEndpoints:
         - matchLabels:
-            io.kubernetes.pod.namespace: litellm
-            app.kubernetes.io/name: litellm
-            app.kubernetes.io/instance: litellm
+            io.kubernetes.pod.namespace: envoy
+            app.kubernetes.io/name: envoy
       toPorts:
         - ports:
-            - port: "4000"
+            - port: "10443"
               protocol: TCP

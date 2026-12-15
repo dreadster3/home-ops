@@ -72,7 +72,7 @@ spec:
     # Hugging Face (model downloads) and OpenAI direct if ever used
     - toEntities:
         - world
-    # OAuth issuer (authentik) via Envoy: socket-LB DNATs service port 443 to container port 10443
+    # OAuth issuer (authentik) + LiteLLM via Envoy: socket-LB DNATs service port 443 to container port 10443
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: envoy
@@ -80,13 +80,4 @@ spec:
       toPorts:
         - ports:
             - port: "10443"
-              protocol: TCP
-    # LLM + embeddings via the LiteLLM proxy
-    - toEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: litellm
-            app.kubernetes.io/name: litellm
-      toPorts:
-        - ports:
-            - port: "4000"
               protocol: TCP
