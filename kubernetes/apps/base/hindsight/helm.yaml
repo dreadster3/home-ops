@@ -102,6 +102,11 @@ spec:
         HINDSIGHT_API_RERANKER_PROVIDER: *provider
         HINDSIGHT_API_RERANKER_LITELLM_API_BASE: *url
         HINDSIGHT_API_RERANKER_LITELLM_MODEL: rerank-2.5-lite
+
+        HINDSIGHT_API_RECALL_PREFER_OBSERVATIONS: true
+        HINDSIGHT_API_RECALL_DECISION_MODEL_PRUNE: true
+        HINDSIGHT_API_RECALL_DECISION_MODEL_DEDUP: true
+        HINDSIGHT_API_RECALL_DECISION_MODEL_FALLBACK: true
       # No resource requests/limits — krr will measure usage and fill in later
       resources:
         requests:
