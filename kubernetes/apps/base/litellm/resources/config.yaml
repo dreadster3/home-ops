@@ -389,6 +389,10 @@ model_list:
       model: gemini/gemma-4-26b-a4b-it
       api_key: os.environ/GEMINI_API_KEY
       order: 1
+      # Google free-tier limit; pre-call checks skip this deployment when
+      # exhausted and the router escalates to order 2 (OpenRouter)
+      tpm: 16000
+      rpm: 30
 
   # ===== ZAI direct API =====
   - model_name: glm-5.3
