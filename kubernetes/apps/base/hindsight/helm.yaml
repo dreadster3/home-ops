@@ -102,6 +102,20 @@ spec:
         HINDSIGHT_API_RERANKER_PROVIDER: *provider
         HINDSIGHT_API_RERANKER_LITELLM_API_BASE: *url
         HINDSIGHT_API_RERANKER_LITELLM_MODEL: rerank-2.5-lite
+
+        HINDSIGHT_API_RECALL_PREFER_OBSERVATIONS: true
+        HINDSIGHT_API_RECALL_DECISION_MODEL_PRUNE: true
+        HINDSIGHT_API_RECALL_DECISION_MODEL_DEDUP: true
+        HINDSIGHT_API_RECALL_DECISION_MODEL_FALLBACK: true
+        # Appended to the recall/retain MCP tool descriptions. The MCP recall tool
+        # hardcodes max_tokens=4096 and always sends it, so no bank/server default
+        # can lower it — instructing the model is the only lever for MCP clients.
+        HINDSIGHT_API_MCP_INSTRUCTIONS: >-
+          When calling recall, pass max_tokens=1024 by default. If the results do
+          not contain what you need, rephrase the query or use reflect — do not
+          respond by increasing max_tokens. Only raise max_tokens (up to 4096)
+          when the returned facts are relevant but the list appears truncated by
+          the budget.
       # No resource requests/limits — krr will measure usage and fill in later
       resources:
         requests:
