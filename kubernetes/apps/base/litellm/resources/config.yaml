@@ -415,6 +415,18 @@ model_list:
       api_key: os.environ/GEMINI_API_KEY
       order: 2
 
+  - model_name: gemini-decision-2
+    litellm_params:
+      model: gemini/gemini-decision-2
+      api_key: os.environ/GEMINI_FREE_API_KEY
+      order: 1
+
+  - model_name: gemini-decision-2
+    litellm_params:
+      model: gemini/gemini-decision-2
+      api_key: os.environ/GEMINI_API_KEY
+      order: 2
+
   # ===== ZAI direct API =====
   - model_name: glm-5.3
     model_info: &zai-glm-53
@@ -1258,6 +1270,8 @@ router_settings:
         - decider-flash-v1.3
     - jev-1.14:
         - jev-1.13
+    - gemini-decision-2:
+        - gemini-decision-1
 
 general_settings:
   disable_env_credential_login: true
