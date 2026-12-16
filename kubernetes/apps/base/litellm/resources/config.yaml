@@ -1,6 +1,7 @@
 model_list:
   # Same model across providers shares one model_name; litellm_params.order sets
   # attempt priority (1 = first, each order gets its own retries before escalating).
+  # Same-order deployments split traffic by litellm_params.weight (simple-shuffle).
   # fallbacks are reserved for genuinely different models.
   # ==== Decisions ====
   - model_name: jev-1.13
@@ -144,7 +145,7 @@ model_list:
       model: deepseek/deepseek-flash
       api_base: https://api.deepseek.com
       api_key: os.environ/DEEPSEEK_API_KEY
-      order: 3
+      order: 2
 
   - model_name: deepseek-flash:fim
     litellm_params:
@@ -397,7 +398,7 @@ model_list:
     litellm_params:
       model: gemini/gemma-4-26b-a4b-it
       api_key: os.environ/GEMINI_FREE_API_KEY
-      order: 2
+      order: 1
       tpm: 16000
       rpm: 30
 
@@ -413,18 +414,24 @@ model_list:
     litellm_params:
       model: gemini/gemini-decision-1
       api_key: os.environ/GEMINI_API_KEY
+      rpm: 4500
+      tpm: 3000000
       order: 2
 
   - model_name: gemini-decision-2
     litellm_params:
       model: gemini/gemini-decision-2
       api_key: os.environ/GEMINI_FREE_API_KEY
+      rpm: 200
+      tpm: 50000
       order: 1
 
   - model_name: gemini-decision-2
     litellm_params:
       model: gemini/gemini-decision-2
       api_key: os.environ/GEMINI_API_KEY
+      rpm: 4500
+      tpm: 3000000
       order: 2
 
   # ===== ZAI direct API =====
@@ -440,7 +447,7 @@ model_list:
     litellm_params:
       model: zai/glm-5.3
       api_key: os.environ/ZAI_API_KEY
-      order: 3
+      order: 2
       # Z.ai / GLM supports explicit cache_control checkpoints
       cache_control_injection_points:
         - location: message
@@ -458,7 +465,7 @@ model_list:
     litellm_params:
       model: zai/glm-5.4
       api_key: os.environ/ZAI_API_KEY
-      order: 3
+      order: 2
       # Z.ai / GLM supports explicit cache_control checkpoints
       cache_control_injection_points:
         - location: message
@@ -621,7 +628,8 @@ model_list:
       model: openai/deepseek-v4.1-flash-1214
       api_base: https://token-plan.maas.qwencloudapi.com/compatible-mode/v1
       api_key: os.environ/QWEN_CLOUD_API_KEY
-      order: 2
+      order: 1
+      weight: 25
 
   - model_name: glm-5.3
     model_info:
@@ -637,7 +645,8 @@ model_list:
       model: openai/glm-5.3
       api_base: https://token-plan.maas.qwencloudapi.com/compatible-mode/v1
       api_key: os.environ/QWEN_CLOUD_API_KEY
-      order: 2
+      order: 1
+      weight: 25
 
   - model_name: glm-5.4
     model_info:
@@ -654,7 +663,8 @@ model_list:
       model: openai/glm-5.4
       api_base: https://token-plan.maas.qwencloudapi.com/compatible-mode/v1
       api_key: os.environ/QWEN_CLOUD_API_KEY
-      order: 2
+      order: 1
+      weight: 25
 
   - model_name: decision-model
     model_info:
@@ -715,7 +725,7 @@ model_list:
       model: openrouter/z-ai/glm-5.3
       preset: "@preset/default"
       api_key: os.environ/OPENROUTER_API_KEY
-      order: 4
+      order: 3
       # OpenRouter supports cache_control injection on z-ai/GLM routes
       cache_control_injection_points:
         - location: message
@@ -727,7 +737,7 @@ model_list:
       model: openrouter/z-ai/glm-5.4
       preset: "@preset/default"
       api_key: os.environ/OPENROUTER_API_KEY
-      order: 4
+      order: 3
       # OpenRouter supports cache_control injection on z-ai/GLM routes
       cache_control_injection_points:
         - location: message
@@ -881,7 +891,7 @@ model_list:
     litellm_params:
       model: openrouter/google/gemma-4-26b-a4b-it:free
       api_key: os.environ/OPENROUTER_API_KEY
-      order: 3
+      order: 2
 
   # - model_name: openrouter/minimax/minimax-m3.1-flash
   #   model_info: &minimax-m31-flash
@@ -1048,6 +1058,7 @@ model_list:
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
       order: 1
+      weight: 75
 
   - model_name: glm-5.3
     model_info:
@@ -1064,6 +1075,7 @@ model_list:
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
       order: 1
+      weight: 75
 
   - model_name: glm-5.4
     model_info:
@@ -1084,6 +1096,7 @@ model_list:
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
       order: 1
+      weight: 75
 
   - model_name: glm-5.3-flash
     model_info:
