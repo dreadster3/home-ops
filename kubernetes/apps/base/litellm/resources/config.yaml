@@ -1246,6 +1246,9 @@ litellm_settings:
     db: 7
 router_settings:
   routing_strategy: simple-shuffle
+  optional_pre_call_checks: ["session_affinity"]
+  deployment_affinity_ttl_seconds: 3600
+  session_affinity_repin_on_failover: true
 
   # redis connection
   redis_url: os.environ/REDIS_URL
