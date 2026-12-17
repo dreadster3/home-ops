@@ -403,6 +403,8 @@ model_list:
       rpm: 30
 
   - model_name: gemini-decision-1
+    model_info:
+      input_cost_per_token: 0
     litellm_params:
       model: gemini/gemini-decision-1
       api_key: os.environ/GEMINI_FREE_API_KEY
@@ -419,6 +421,8 @@ model_list:
       order: 2
 
   - model_name: gemini-decision-2
+    model_info:
+      input_cost_per_token: 0
     litellm_params:
       model: gemini/gemini-decision-2
       api_key: os.environ/GEMINI_FREE_API_KEY
