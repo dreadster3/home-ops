@@ -21,7 +21,7 @@ spec:
     appIdSecretKey: APP_ID
     installationIdSecretKey: INSTALL_ID
     pemSecretKey: PEM
-  image: ghcr.io/renovatebot/renovate:45.38.0@sha256:a1ea1f30a26c3d3ae6fdfcaa1698d715a7c6edb11a20da25f72b29ad39475979
+  image: ghcr.io/renovatebot/renovate:45.39.2@sha256:d3dacf3fea82ba643ade309b29016fc6afa153537339f44d39a9c718d22835a1
   parallelism: 3
   webhook:
     enabled: true
