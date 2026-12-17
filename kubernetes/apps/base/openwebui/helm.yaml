@@ -27,6 +27,10 @@ spec:
   values:
     controllers:
       main:
+        # Keep the pre-terminal object names: adding a second controller would
+        # otherwise rename Deployment/Service to openwebui-main (breaks the
+        # Pangolin tunnel target and recreates the running pods).
+        forceRename: openwebui
         strategy: RollingUpdate
         replicas: 2
         annotations:
@@ -219,12 +223,85 @@ spec:
               capabilities:
                 drop: ["ALL"]
 
+      terminal:
+        strategy: Recreate
+        replicas: 1
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          main:
+            image:
+              repository: ghcr.io/open-webui/open-terminal
+              tag: 0.19.3@sha256:74e2f81fccdaf20e0b2e0bf2188ccfe4dbe826e4cce615644ffeefce503cf19c
+            env:
+              - name: OPEN_TERMINAL_MULTI_USER
+                value: "true"
+            envFrom:
+              - secretRef:
+                  name: open-terminal-secret-env
+            ports:
+              - containerPort: 8000
+                name: http
+                protocol: TCP
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: http
+                  periodSeconds: 10
+                  failureThreshold: 30
+                  timeoutSeconds: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: http
+                  periodSeconds: 30
+                  failureThreshold: 3
+                  timeoutSeconds: 10
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: http
+                  periodSeconds: 30
+                  failureThreshold: 5
+                  timeoutSeconds: 5
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+            # Multi-user mode provisions per-user accounts and su's into them:
+            # needs root and privilege escalation inside the container.
+            securityContext:
+              runAsUser: 0
+              runAsGroup: 0
+              allowPrivilegeEscalation: true
+              readOnlyRootFilesystem: false
+
     service:
       main:
+        forceRename: openwebui
         controller: main
         ports:
           http:
             port: 80
+            targetPort: http
+
+      terminal:
+        controller: terminal
+        ports:
+          http:
+            port: 8000
             targetPort: http
 
     route:
@@ -243,5 +320,20 @@ spec:
       cache:
         enabled: true
         type: emptyDir
-        globalMounts:
-          - path: /app/backend/data/cache
+        advancedMounts:
+          main:
+            main:
+              - path: /app/backend/data/cache
+
+      terminal-home:
+        # Pin the name: app-template drops the identifier suffix while this is
+        # the release's only PVC, which would rename (and orphan) it later.
+        forceRename: openwebui-terminal-home
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        storageClass: ceph-block
+        size: 10Gi
+        advancedMounts:
+          terminal:
+            main:
+              - path: /home
