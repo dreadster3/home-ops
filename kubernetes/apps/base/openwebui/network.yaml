@@ -4,8 +4,13 @@ metadata:
   name: deny-all-except-namespace
   namespace: openwebui
 spec:
-  description: "Allow traffic only to the namespace itself"
-  endpointSelector: {}
+  description: "Allow traffic only to the namespace itself (Open Terminal is isolated separately)"
+  endpointSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/controller
+        operator: NotIn
+        values:
+          - terminal
   egress:
     - toEndpoints:
         - matchLabels:
@@ -45,6 +50,7 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: openwebui
+      app.kubernetes.io/controller: main
   egress:
     - toEndpoints:
         - matchLabels:
@@ -66,6 +72,7 @@ spec:
     matchLabels:
       app.kubernetes.io/name: openwebui
       app.kubernetes.io/instance: openwebui
+      app.kubernetes.io/controller: main
   ingress:
     - fromEndpoints:
         - matchLabels:
@@ -141,6 +148,7 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: openwebui
+      app.kubernetes.io/controller: main
   egress:
     - toEndpoints:
         - matchLabels:
@@ -186,3 +194,30 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: open-terminal
+  namespace: openwebui
+spec:
+  description: "Open Terminal: ingress only from Open WebUI, egress only to the internet"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: openwebui
+      app.kubernetes.io/instance: openwebui
+      app.kubernetes.io/controller: terminal
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: openwebui
+            app.kubernetes.io/name: openwebui
+            app.kubernetes.io/instance: openwebui
+            app.kubernetes.io/controller: main
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - world
