@@ -60,7 +60,7 @@ spec:
           main:
             image: &image
               repository: ghcr.io/immich-app/immich-server
-              tag: &tag v3.4.2@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd
+              tag: &tag v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
             env:
               IMMICH_WORKERS_INCLUDE: api
               # Slow NFS ops + brotli pin the default 4 libuv threads under upload load
