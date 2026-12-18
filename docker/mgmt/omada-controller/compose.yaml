@@ -1,7 +1,7 @@
 services:
   omada-controller:
     container_name: omada-controller
-    image: docker.io/mbentley/omada-controller:6.4.0.53@sha256:b1d2649d81567de0e57c5ce06eb546befa06959763cdaff9583d19b92b235be7
+    image: docker.io/mbentley/omada-controller:6.4.0.53@sha256:0e1ef4ddce500b02a950bf9578169b27f5bb516dd027646b5df93b6d51ef831a
     restart: unless-stopped
     stop_grace_period: 60s
     environment:
