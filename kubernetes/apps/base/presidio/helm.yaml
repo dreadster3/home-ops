@@ -45,7 +45,7 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
             probes:
-              liveness: &analyzerProbes
+              liveness: &probe
                 enabled: true
                 custom: true
                 spec:
@@ -55,7 +55,7 @@ spec:
                   periodSeconds: 30
                   timeoutSeconds: 5
                   failureThreshold: 3
-              readiness: *analyzerProbes
+              readiness: *probe
               startup:
                 enabled: true
                 spec:
@@ -69,9 +69,9 @@ spec:
             resources:
               requests:
                 cpu: 500m
-                memory: &analyzerMemory 1920Mi
+                memory: 2Gi
               limits:
-                memory: *analyzerMemory
+                memory: 4Gi
         pod: &securityContext
           securityContext:
             runAsNonRoot: true
@@ -100,7 +100,7 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
             probes:
-              liveness: &anonymizerProbes
+              liveness: &probe
                 enabled: true
                 custom: true
                 spec:
@@ -110,7 +110,7 @@ spec:
                   periodSeconds: 30
                   timeoutSeconds: 5
                   failureThreshold: 3
-              readiness: *anonymizerProbes
+              readiness: *probe
               startup:
                 enabled: true
                 spec:
@@ -123,9 +123,9 @@ spec:
             resources:
               requests:
                 cpu: 50m
-                memory: &anonymizerMemory 128Mi
+                memory: &memory 128Mi
               limits:
-                memory: *anonymizerMemory
+                memory: *memory
         pod: *securityContext
 
     service:
