@@ -1360,6 +1360,12 @@ mcp_servers:
     url: http://mcp-victoria-metrics-proxy.toolhive.svc.cluster.local:8080/mcp
     auth_type: none
     allow_all_keys: false
+  langfuse:
+    url: https://langfuse.${INTERNAL_DOMAIN}/api/public/mcp
+    auth_type: bearer_token
+    auth_value: os.environ/LANGFUSE_SECRET_KEY
+    transport: http
+    allow_all_keys: false
 
 guardrails:
   - guardrail_name: hide-secrets
