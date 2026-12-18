@@ -108,6 +108,15 @@
         "commitMessageTopic": "{{{groupName}}} group"
       },
       "minimumGroupSize": 2
+    },
+    {
+      "description": "Open WebUI Group",
+      "groupName": "Open WebUI",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/open-webui/", "/open-terminal/"],
+      "group": {
+        "commitMessageTopic": "{{{groupName}}} group"
+      }
     }
   ]
 }

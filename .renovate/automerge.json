@@ -7,6 +7,30 @@
       "automerge": true,
       "matchUpdateTypes": ["minor", "patch"],
       "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Auto-merge Renovate minor/patch",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
+      "automerge": true,
+      "matchUpdateTypes": ["minor", "patch"],
+      "minimumReleaseAge": "2 days"
+    },
+    {
+      "description": "Auto-merge SearXNG minor/patch",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/searxng/searxng"],
+      "automerge": true,
+      "matchUpdateTypes": ["minor", "patch"],
+      "minimumReleaseAge": "2 days"
+    },
+    {
+      "description": "Auto-merge kube-prometheus-stack minor/patch",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["kube-prometheus-stack"],
+      "automerge": true,
+      "matchUpdateTypes": ["minor", "patch"],
+      "minimumReleaseAge": "2 days"
     }
   ]
 }
