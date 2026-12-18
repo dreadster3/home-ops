@@ -633,7 +633,7 @@ model_list:
       api_base: https://token-plan.maas.qwencloudapi.com/compatible-mode/v1
       api_key: os.environ/QWEN_CLOUD_API_KEY
       order: 1
-      weight: 25
+      weight: 40
 
   - model_name: glm-5.3
     model_info:
@@ -650,7 +650,7 @@ model_list:
       api_base: https://token-plan.maas.qwencloudapi.com/compatible-mode/v1
       api_key: os.environ/QWEN_CLOUD_API_KEY
       order: 1
-      weight: 25
+      weight: 40
 
   - model_name: glm-5.4
     model_info:
@@ -668,7 +668,7 @@ model_list:
       api_base: https://token-plan.maas.qwencloudapi.com/compatible-mode/v1
       api_key: os.environ/QWEN_CLOUD_API_KEY
       order: 1
-      weight: 25
+      weight: 40
 
   - model_name: decision-model
     model_info:
@@ -1038,7 +1038,7 @@ model_list:
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
       order: 1
-      weight: 75
+      weight: 60
 
   - model_name: glm-5.3
     model_info:
@@ -1055,7 +1055,7 @@ model_list:
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
       order: 1
-      weight: 75
+      weight: 60
 
   - model_name: glm-5.4
     model_info:
@@ -1076,7 +1076,7 @@ model_list:
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
       order: 1
-      weight: 75
+      weight: 60
 
   - model_name: glm-5.3-flash
     model_info:
