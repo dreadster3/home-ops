@@ -3,26 +3,41 @@ model_list:
   # attempt priority (1 = first, each order gets its own retries before escalating).
   # Same-order deployments split traffic by litellm_params.weight (simple-shuffle).
   # fallbacks are reserved for genuinely different models.
+  # pricing_provider is who we pay; base_model picks the price row. Subscription
+  # routes (Ollama Cloud, QwenCloud token-plan) track $0: explicit zero prices
+  # where a priced row exists, $0 ollama rows / unmapped keys elsewhere.
   # ==== Decisions ====
   - model_name: jev-1.13
+    model_info:
+      base_model: typesafe/jev-1.13.0
+      pricing_provider: typesafe
     litellm_params:
       model: typesafe/jev-1.13.0
       api_key: os.environ/TYPESAFE_API_KEY
       order: 1
 
   - model_name: jev-1.14
+    model_info:
+      base_model: typesafe/jev-1.14.0
+      pricing_provider: typesafe
     litellm_params:
       model: typesafe/jev-1.14.0
       api_key: os.environ/TYPESAFE_API_KEY
       order: 1
 
   - model_name: jev-1.13
+    model_info:
+      base_model: openrouter/typesafe/jev-1.13
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/typesafe/jev-1.13
       api_key: os.environ/OPENROUTER_API_KEY
       order: 2
 
   - model_name: jev-1.14
+    model_info:
+      base_model: openrouter/typesafe/jev-1.14
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/typesafe/jev-1.14
       api_key: os.environ/OPENROUTER_API_KEY
@@ -30,6 +45,8 @@ model_list:
 
   - model_name: decider-v1.3
     model_info:
+      base_model: openrouter/perplexity/pplx-decider-v1.3:free
+      pricing_provider: openrouter
       mode: evaluation
     litellm_params:
       model: openrouter/perplexity/pplx-decider-v1.3:free
@@ -38,6 +55,8 @@ model_list:
 
   - model_name: decider-flash-v1.3
     model_info:
+      base_model: openrouter/perplexity/pplx-decider-flash-v1.3:free
+      pricing_provider: openrouter
       mode: evaluation
     litellm_params:
       model: openrouter/perplexity/pplx-decider-flash-v1.3:free
@@ -47,6 +66,8 @@ model_list:
   # ===== Image Generation =====
   - model_name: flux.2-pro
     model_info:
+      base_model: openrouter/black-forest-labs/flux.2-pro
+      pricing_provider: openrouter
       mode: image_generation
       supports_vision: true
     litellm_params:
@@ -56,6 +77,8 @@ model_list:
 
   - model_name: gemini-3.1-flash-image
     model_info:
+      base_model: gemini/gemini-3.1-flash-image
+      pricing_provider: gemini
       mode: image_generation
       max_input_tokens: 131072
       max_output_tokens: 32768
@@ -67,6 +90,8 @@ model_list:
 
   - model_name: gemini-3.1-flash-lite-image
     model_info:
+      base_model: gemini/gemini-3.1-flash-lite-image
+      pricing_provider: gemini
       mode: image_generation
       max_input_tokens: 131072
       max_output_tokens: 32768
@@ -77,33 +102,50 @@ model_list:
 
   # ===== Audio (TTS / STT) =====
   - model_name: tts-1
+    model_info:
+      base_model: tts-1
+      pricing_provider: openai
     litellm_params:
       model: openai/tts-1
       api_key: os.environ/OPENAI_API_KEY
 
   - model_name: whisper-1
+    model_info:
+      base_model: whisper-1
+      pricing_provider: openai
     litellm_params:
       model: openai/whisper-1
       api_key: os.environ/OPENAI_API_KEY
 
   - model_name: nova-3
+    model_info:
+      base_model: deepgram/nova-3
+      pricing_provider: deepgram
     litellm_params:
       model: deepgram/nova-3
       api_key: os.environ/DEEPGRAM_API_KEY
 
   # ===== Embeddings =====
   - model_name: text-embedding-3-large
+    model_info:
+      base_model: text-embedding-3-large
+      pricing_provider: openai
     litellm_params:
       model: openai/text-embedding-3-large
       api_key: os.environ/OPENAI_API_KEY
 
   - model_name: text-embedding-3-small
+    model_info:
+      base_model: text-embedding-3-small
+      pricing_provider: openai
     litellm_params:
       model: openai/text-embedding-3-small
       api_key: os.environ/OPENAI_API_KEY
 
   - model_name: qwen3-embedding-8b
     model_info:
+      base_model: openrouter/qwen/qwen3-embedding-8b
+      pricing_provider: openrouter
       mode: embedding
       max_input_tokens: 32000
       max_tokens: 32000
@@ -119,6 +161,8 @@ model_list:
   # against OpenRouter's /rerank endpoint via api_base.
   - model_name: rerank-2.5-lite
     model_info:
+      base_model: voyage/rerank-2.5-lite
+      pricing_provider: openrouter
       mode: rerank
     litellm_params:
       model: hosted_vllm/voyageai/rerank-2.5-lite
@@ -127,6 +171,9 @@ model_list:
 
   # ===== Text Completions =====
   - model_name: codestral-latest
+    model_info:
+      base_model: text-completion-codestral/codestral-latest
+      pricing_provider: text-completion-codestral
     litellm_params:
       model: text-completion-codestral/codestral-latest
       api_key: os.environ/CODESTRAL_API_KEY
@@ -134,6 +181,8 @@ model_list:
   # ======= Deepseek (direct API) =====
   - model_name: deepseek-v4.1-flash
     model_info: &deepseek-v41-flash
+      base_model: deepseek/deepseek-flash
+      pricing_provider: deepseek
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -148,6 +197,9 @@ model_list:
       order: 2
 
   - model_name: deepseek-flash:fim
+    model_info:
+      base_model: deepseek/deepseek-flash
+      pricing_provider: deepseek
     litellm_params:
       model: text-completion-openai/deepseek-flash
       api_base: https://api.deepseek.com/beta
@@ -157,6 +209,8 @@ model_list:
   # ===== Anthropic (direct API) =====
   - model_name: claude-fable-5.2
     model_info:
+      base_model: claude-fable-5-2
+      pricing_provider: anthropic
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: false
@@ -170,6 +224,8 @@ model_list:
 
   - model_name: claude-haiku-5.5
     model_info:
+      base_model: claude-haiku-5-5
+      pricing_provider: anthropic
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -183,6 +239,8 @@ model_list:
 
   - model_name: claude-sonnet-5.5
     model_info:
+      base_model: claude-sonnet-5-5
+      pricing_provider: anthropic
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -196,6 +254,8 @@ model_list:
 
   - model_name: claude-opus-5.5
     model_info:
+      base_model: claude-opus-5-5
+      pricing_provider: anthropic
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -210,6 +270,8 @@ model_list:
   # ===== OpenAI direct API (order 1 flex / order 3 standard in the gpt-6 groups) =====
   - model_name: gpt-6-luna
     model_info: &openai-gpt-6-luna
+      base_model: gpt-6-luna
+      pricing_provider: openai
       supports_none_reasoning_effort: true
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -230,7 +292,10 @@ model_list:
         mode: implicit
 
   - model_name: gpt-6-luna
-    model_info: *openai-gpt-6-luna
+    model_info:
+      <<: *openai-gpt-6-luna
+      base_model: gpt-6-luna
+      pricing_provider: openai
     litellm_params:
       model: openai/gpt-6-luna
       api_key: os.environ/OPENAI_API_KEY
@@ -244,6 +309,8 @@ model_list:
 
   - model_name: gpt-6.1-sol
     model_info: &openai-gpt-6-1-sol
+      base_model: gpt-6.1-sol
+      pricing_provider: openai
       supports_none_reasoning_effort: true
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -262,7 +329,10 @@ model_list:
         mode: implicit
 
   - model_name: gpt-6.1-sol
-    model_info: *openai-gpt-6-1-sol
+    model_info:
+      <<: *openai-gpt-6-1-sol
+      base_model: gpt-6.1-sol
+      pricing_provider: openai
     litellm_params:
       model: openai/gpt-6.1-sol
       api_key: os.environ/OPENAI_API_KEY
@@ -276,6 +346,8 @@ model_list:
 
   - model_name: gpt-6.2-sol
     model_info: &openai-gpt-6-2-sol
+      base_model: gpt-6.2-sol
+      pricing_provider: openai
       supports_none_reasoning_effort: true
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -295,6 +367,8 @@ model_list:
 
   - model_name: gpt-6.1-terra
     model_info: &openai-gpt-6-1-terra
+      base_model: gpt-6.1-terra
+      pricing_provider: openai
       supports_none_reasoning_effort: true
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -313,7 +387,10 @@ model_list:
         mode: implicit
 
   - model_name: gpt-6.1-terra
-    model_info: *openai-gpt-6-1-terra
+    model_info:
+      <<: *openai-gpt-6-1-terra
+      base_model: gpt-6.1-terra
+      pricing_provider: openai
     litellm_params:
       model: openai/gpt-6.1-terra
       api_key: os.environ/OPENAI_API_KEY
@@ -327,6 +404,8 @@ model_list:
 
   - model_name: gpt-6-astra
     model_info: &openai-gpt-6-astra
+      base_model: gpt-6-astra
+      pricing_provider: openai
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -346,6 +425,8 @@ model_list:
 
   - model_name: gpt-6.2-astra
     model_info: &openai-gpt-6-2-astra
+      base_model: gpt-6.2-astra
+      pricing_provider: openai
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -364,7 +445,10 @@ model_list:
         mode: implicit
 
   - model_name: gpt-6-astra
-    model_info: *openai-gpt-6-astra
+    model_info:
+      <<: *openai-gpt-6-astra
+      base_model: gpt-6-astra
+      pricing_provider: openai
     litellm_params:
       model: openai/gpt-6-astra
       api_key: os.environ/OPENAI_API_KEY
@@ -379,6 +463,8 @@ model_list:
   # ===== Google direct API =====
   - model_name: gemma-4-26b-a4b-it
     model_info: &gemma-4-26b-a4b-it
+      base_model: gemini/gemma-4-26b-a4b-it
+      pricing_provider: gemini
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: true
       supports_low_reasoning_effort: false
@@ -394,7 +480,10 @@ model_list:
       rpm: 30
 
   - model_name: gemma-4-26b-a4b-it
-    model_info: *gemma-4-26b-a4b-it
+    model_info:
+      <<: *gemma-4-26b-a4b-it
+      base_model: gemini/gemma-4-26b-a4b-it
+      pricing_provider: gemini
     litellm_params:
       model: gemini/gemma-4-26b-a4b-it
       api_key: os.environ/GEMINI_FREE_API_KEY
@@ -404,6 +493,8 @@ model_list:
 
   - model_name: gemini-decision-1
     model_info:
+      base_model: gemini/gemini-decision-1
+      pricing_provider: gemini
       input_cost_per_token: 0
     litellm_params:
       model: gemini/gemini-decision-1
@@ -413,6 +504,9 @@ model_list:
       order: 1
 
   - model_name: gemini-decision-1
+    model_info:
+      base_model: gemini/gemini-decision-1
+      pricing_provider: gemini
     litellm_params:
       model: gemini/gemini-decision-1
       api_key: os.environ/GEMINI_API_KEY
@@ -422,6 +516,8 @@ model_list:
 
   - model_name: gemini-decision-2
     model_info:
+      base_model: gemini/gemini-decision-2
+      pricing_provider: gemini
       input_cost_per_token: 0
     litellm_params:
       model: gemini/gemini-decision-2
@@ -431,6 +527,9 @@ model_list:
       order: 1
 
   - model_name: gemini-decision-2
+    model_info:
+      base_model: gemini/gemini-decision-2
+      pricing_provider: gemini
     litellm_params:
       model: gemini/gemini-decision-2
       api_key: os.environ/GEMINI_API_KEY
@@ -441,6 +540,8 @@ model_list:
   # ===== ZAI direct API =====
   - model_name: glm-5.3
     model_info: &zai-glm-53
+      base_model: zai/glm-5.3
+      pricing_provider: zai
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -459,6 +560,8 @@ model_list:
 
   - model_name: glm-5.4
     model_info: &zai-glm-54
+      base_model: zai/glm-5.4
+      pricing_provider: zai
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -477,6 +580,8 @@ model_list:
 
   - model_name: glm-5.3-flash
     model_info: &zai-glm-53-flash
+      base_model: zai/glm-5.3-flash
+      pricing_provider: zai
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -494,6 +599,8 @@ model_list:
 
   - model_name: kimi-k3.1-pro
     model_info: &kimi-k31-pro
+      base_model: moonshot/kimi-k3.1-pro
+      pricing_provider: moonshot
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -506,9 +613,14 @@ model_list:
       api_key: os.environ/MOONSHOT_API_KEY
       order: 3
 
-  # ==== Openrouter Models ====
+  # ==== QwenCloud Models ====
   - model_name: qwen4-max
     model_info:
+      base_model: qwencloud/qwen4-max
+      pricing_provider: qwencloud
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      cache_read_input_token_cost: 0
       supports_function_calling: true
       supports_prompt_caching: true
       supports_reasoning: true
@@ -532,6 +644,11 @@ model_list:
 
   - model_name: qwen3.8-max
     model_info:
+      base_model: qwencloud/qwen3.8-max
+      pricing_provider: qwencloud
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      cache_read_input_token_cost: 0
       supports_function_calling: true
       supports_prompt_caching: true
       supports_reasoning: true
@@ -556,6 +673,11 @@ model_list:
 
   - model_name: qwen3.8-flash
     model_info:
+      base_model: qwencloud/qwen3.8-flash
+      pricing_provider: qwencloud
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      cache_read_input_token_cost: 0
       supports_function_calling: true
       supports_prompt_caching: true
       supports_reasoning: true
@@ -582,6 +704,9 @@ model_list:
 
   - model_name: qwen-audio-3.0-tts-plus
     model_info:
+      base_model: dashscope/qwen-audio-3.0-tts-plus
+      pricing_provider: qwencloud
+      input_cost_per_character: 0
       mode: audio_speech
     litellm_params:
       model: dashscope/qwen-audio-3.0-tts-plus
@@ -590,6 +715,8 @@ model_list:
 
   - model_name: qwen-image-3.0-pro
     model_info:
+      base_model: qwencloud/qwen-image-3.0-pro
+      pricing_provider: qwencloud
       mode: image_generation
     litellm_params:
       model: dashscope/qwen-image-3.0-pro
@@ -598,6 +725,12 @@ model_list:
 
   - model_name: wan3.0-video
     model_info:
+      base_model: qwencloud/wan3.0-video
+      pricing_provider: qwencloud
+      output_cost_per_second: 0
+      output_cost_per_second_480p: 0
+      output_cost_per_second_720p: 0
+      output_cost_per_second_1080p: 0
       mode: video_generation
     litellm_params:
       model: qwencloud/wan3.0-video
@@ -606,6 +739,12 @@ model_list:
 
   - model_name: happywan
     model_info:
+      base_model: qwencloud/happywan
+      pricing_provider: qwencloud
+      output_cost_per_second: 0
+      output_cost_per_second_480p: 0
+      output_cost_per_second_720p: 0
+      output_cost_per_second_1080p: 0
       mode: video_generation
     litellm_params:
       model: qwencloud/happywan
@@ -614,6 +753,11 @@ model_list:
 
   - model_name: deepseek-v4.1-flash
     model_info:
+      base_model: qwencloud/deepseek-v4.1-flash
+      pricing_provider: qwencloud
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      cache_read_input_token_cost: 0
       mode: chat
       max_input_tokens: 1000000
       max_output_tokens: 393216
@@ -637,6 +781,11 @@ model_list:
 
   - model_name: glm-5.3
     model_info:
+      base_model: qwencloud/glm-5.3
+      pricing_provider: qwencloud
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      cache_read_input_token_cost: 0
       mode: chat
       max_input_tokens: 1000000
       max_output_tokens: 128000
@@ -654,6 +803,11 @@ model_list:
 
   - model_name: glm-5.4
     model_info:
+      base_model: qwencloud/glm-5.4
+      pricing_provider: qwencloud
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      cache_read_input_token_cost: 0
       mode: chat
       max_input_tokens: 1000000
       max_output_tokens: 131072
@@ -672,6 +826,11 @@ model_list:
 
   - model_name: decision-model
     model_info:
+      base_model: qwencloud/decision-model
+      pricing_provider: qwencloud
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      cache_read_input_token_cost: 0
       mode: decisions
       supports_vision: true
       max_input_tokens: 262000
@@ -683,7 +842,10 @@ model_list:
 
   - model_name: decision-model
     model_info:
+      base_model: qwencloud/decision-model
+      pricing_provider: qwencloud
       mode: decisions
+      input_cost_per_token: 0.000000042
       supports_vision: true
       max_input_tokens: 262000
     litellm_params:
@@ -695,6 +857,8 @@ model_list:
   # ==== Openrouter Models ====
   - model_name: qwen3.8-max
     model_info:
+      base_model: openrouter/qwen/qwen3.8-max-0902
+      pricing_provider: openrouter
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -710,6 +874,8 @@ model_list:
 
   - model_name: qwen3.8-flash
     model_info:
+      base_model: openrouter/qwen/qwen3.8-flash
+      pricing_provider: openrouter
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
       supports_low_reasoning_effort: true
@@ -724,7 +890,10 @@ model_list:
       order: 2
 
   - model_name: glm-5.3
-    model_info: *zai-glm-53
+    model_info:
+      <<: *zai-glm-53
+      base_model: openrouter/z-ai/glm-5.3
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/z-ai/glm-5.3
       preset: "@preset/default"
@@ -736,7 +905,10 @@ model_list:
           role: system
 
   - model_name: glm-5.4
-    model_info: *zai-glm-54
+    model_info:
+      <<: *zai-glm-54
+      base_model: openrouter/z-ai/glm-5.4
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/z-ai/glm-5.4
       preset: "@preset/default"
@@ -748,7 +920,10 @@ model_list:
           role: system
 
   - model_name: glm-5.3-flash
-    model_info: *zai-glm-53-flash
+    model_info:
+      <<: *zai-glm-53-flash
+      base_model: openrouter/z-ai/glm-5.3-flash
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/z-ai/glm-5.3-flash
       preset: "@preset/default"
@@ -759,7 +934,10 @@ model_list:
           role: system
 
   - model_name: kimi-k3.1-pro
-    model_info: *kimi-k31-pro
+    model_info:
+      <<: *kimi-k31-pro
+      base_model: openrouter/moonshotai/kimi-k3.1-pro
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/moonshotai/kimi-k3.1-pro
       preset: "@preset/default"
@@ -767,7 +945,10 @@ model_list:
       order: 2
 
   - model_name: gpt-6-luna
-    model_info: *openai-gpt-6-luna
+    model_info:
+      <<: *openai-gpt-6-luna
+      base_model: openrouter/openai/gpt-6-luna
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/openai/gpt-6-luna
       api_key: os.environ/OPENROUTER_API_KEY
@@ -779,7 +960,10 @@ model_list:
       # cache_control from everything except claude/gemini/minimax/glm/z-ai routes)
 
   - model_name: gpt-6-luna
-    model_info: *openai-gpt-6-luna
+    model_info:
+      <<: *openai-gpt-6-luna
+      base_model: openrouter/openai/gpt-6-luna
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/openai/gpt-6-luna
       api_key: os.environ/OPENROUTER_API_KEY
@@ -788,7 +972,10 @@ model_list:
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
 
   - model_name: gpt-6.1-sol
-    model_info: *openai-gpt-6-1-sol
+    model_info:
+      <<: *openai-gpt-6-1-sol
+      base_model: openrouter/openai/gpt-6.1-sol
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/openai/gpt-6.1-sol
       api_key: os.environ/OPENROUTER_API_KEY
@@ -796,7 +983,10 @@ model_list:
       order: 2
 
   - model_name: gpt-6.1-sol
-    model_info: *openai-gpt-6-1-sol
+    model_info:
+      <<: *openai-gpt-6-1-sol
+      base_model: openrouter/openai/gpt-6.1-sol
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/openai/gpt-6.1-sol
       api_key: os.environ/OPENROUTER_API_KEY
@@ -805,7 +995,10 @@ model_list:
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
 
   - model_name: gpt-6.2-sol
-    model_info: *openai-gpt-6-2-sol
+    model_info:
+      <<: *openai-gpt-6-2-sol
+      base_model: openrouter/openai/gpt-6.2-sol
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/openai/gpt-6.2-sol
       api_key: os.environ/OPENROUTER_API_KEY
@@ -814,7 +1007,10 @@ model_list:
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
 
   - model_name: gpt-6.1-terra
-    model_info: *openai-gpt-6-1-terra
+    model_info:
+      <<: *openai-gpt-6-1-terra
+      base_model: openrouter/openai/gpt-6.1-terra
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/openai/gpt-6.1-terra
       api_key: os.environ/OPENROUTER_API_KEY
@@ -822,7 +1018,10 @@ model_list:
       order: 2
 
   - model_name: gpt-6.1-terra
-    model_info: *openai-gpt-6-1-terra
+    model_info:
+      <<: *openai-gpt-6-1-terra
+      base_model: openrouter/openai/gpt-6.1-terra
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/openai/gpt-6.1-terra
       api_key: os.environ/OPENROUTER_API_KEY
@@ -831,7 +1030,10 @@ model_list:
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
 
   - model_name: gpt-6-astra
-    model_info: *openai-gpt-6-astra
+    model_info:
+      <<: *openai-gpt-6-astra
+      base_model: openrouter/openai/gpt-6-astra
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/openai/gpt-6-astra
       api_key: os.environ/OPENROUTER_API_KEY
@@ -839,7 +1041,10 @@ model_list:
       order: 2
 
   - model_name: gpt-6-astra
-    model_info: *openai-gpt-6-astra
+    model_info:
+      <<: *openai-gpt-6-astra
+      base_model: openrouter/openai/gpt-6-astra
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/openai/gpt-6-astra
       api_key: os.environ/OPENROUTER_API_KEY
@@ -848,7 +1053,10 @@ model_list:
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
 
   - model_name: gpt-6.2-astra
-    model_info: *openai-gpt-6-2-astra
+    model_info:
+      <<: *openai-gpt-6-2-astra
+      base_model: openrouter/openai/gpt-6.2-astra
+      pricing_provider: openrouter
     litellm_params:
       model: openrouter/openai/gpt-6.2-astra
       api_key: os.environ/OPENROUTER_API_KEY
@@ -858,6 +1066,8 @@ model_list:
 
   - model_name: gemma-4-26b-a4b-it
     model_info:
+      base_model: openrouter/google/gemma-4-26b-a4b-it:free
+      pricing_provider: openrouter
       mode: chat
       max_input_tokens: 262144
       max_output_tokens: 32768
@@ -902,6 +1112,8 @@ model_list:
 
   - model_name: mimo-v2.6-flash
     model_info: &mimo-v26-flash
+      base_model: openrouter/xiaomi/mimo-v2.6-flash
+      pricing_provider: openrouter
       mode: chat
       max_input_tokens: 1048576
       max_output_tokens: 131072
@@ -931,6 +1143,8 @@ model_list:
 
   - model_name: mimo-v2.6-pro
     model_info: &mimo-v26-pro
+      base_model: openrouter/xiaomi/mimo-v2.6-pro
+      pricing_provider: openrouter
       mode: chat
       max_input_tokens: 1048576
       max_output_tokens: 131072
@@ -959,6 +1173,8 @@ model_list:
 
   - model_name: clef-flash
     model_info:
+      base_model: openrouter/cloudflare/clef-flash
+      pricing_provider: openrouter
       mode: evaluation
       max_input_tokens: 24576
       supports_vision: true
@@ -968,6 +1184,8 @@ model_list:
 
   - model_name: clef
     model_info:
+      base_model: openrouter/cloudflare/clef
+      pricing_provider: openrouter
       mode: evaluation
       max_input_tokens: 65537
       supports_vision: true
@@ -979,6 +1197,8 @@ model_list:
   # ===== Ollama Cloud (https://ollama.com) — order 1 primaries for the model groups =====
   - model_name: minimax-m3
     model_info:
+      base_model: ollama/minimax-m3
+      pricing_provider: ollama
       mode: chat
       max_input_tokens: 512000
       max_output_tokens: 131072
@@ -995,6 +1215,8 @@ model_list:
 
   - model_name: minimax-m3.1-flash
     model_info:
+      base_model: ollama/minimax-m3.1-flash
+      pricing_provider: ollama
       mode: chat
       max_input_tokens: 1000000
       max_output_tokens: 512000
@@ -1019,6 +1241,8 @@ model_list:
 
   - model_name: deepseek-v4.1-flash
     model_info:
+      base_model: ollama/deepseek-v4.1-flash:1214-cloud
+      pricing_provider: ollama
       mode: chat
       max_input_tokens: 1000000
       max_output_tokens: 393216
@@ -1042,6 +1266,8 @@ model_list:
 
   - model_name: glm-5.3
     model_info:
+      base_model: ollama/glm-5.3
+      pricing_provider: ollama
       mode: chat
       max_input_tokens: 1000000
       max_output_tokens: 128000
@@ -1059,6 +1285,8 @@ model_list:
 
   - model_name: glm-5.4
     model_info:
+      base_model: ollama/glm-5.4
+      pricing_provider: ollama
       mode: chat
       max_input_tokens: 1000000
       max_output_tokens: 131072
@@ -1080,6 +1308,8 @@ model_list:
 
   - model_name: glm-5.3-flash
     model_info:
+      base_model: ollama/glm-5.3-flash
+      pricing_provider: ollama
       mode: chat
       max_input_tokens: 1000000
       max_output_tokens: 128000
@@ -1097,6 +1327,8 @@ model_list:
 
   - model_name: kimi-k3.1-pro
     model_info:
+      base_model: ollama/kimi-k3.1-pro
+      pricing_provider: ollama
       mode: chat
       max_input_tokens: 1048576
       max_output_tokens: 131072
@@ -1116,6 +1348,8 @@ model_list:
 
   - model_name: hy4
     model_info:
+      base_model: ollama/hy4
+      pricing_provider: ollama
       mode: chat
       max_input_tokens: 960000
       max_output_tokens: 64000
@@ -1140,6 +1374,8 @@ model_list:
 
   - model_name: gpt-oss:20b
     model_info:
+      base_model: ollama/gpt-oss:20b-cloud
+      pricing_provider: ollama
       mode: chat
       max_input_tokens: 131072
       max_output_tokens: 32768
@@ -1159,6 +1395,8 @@ model_list:
 
   - model_name: ergo
     model_info:
+      base_model: ollama/ergo
+      pricing_provider: ollama
       mode: chat
       max_input_tokens: 868928
       max_output_tokens: 131072
@@ -1185,6 +1423,8 @@ model_list:
 
   - model_name: clef
     model_info:
+      base_model: ollama/clef
+      pricing_provider: ollama
       mode: evaluation
       max_input_tokens: 65536
       supports_vision: true
@@ -1195,7 +1435,10 @@ model_list:
       order: 1
 
   - model_name: mimo-v2.6-flash
-    model_info: *mimo-v26-flash
+    model_info:
+      <<: *mimo-v26-flash
+      base_model: ollama/mimo-v2.6-flash
+      pricing_provider: ollama
     litellm_params:
       model: openai/mimo-v2.6-flash
       api_base: https://ollama.com/v1
@@ -1203,7 +1446,10 @@ model_list:
       order: 1
 
   - model_name: mimo-v2.6-pro
-    model_info: *mimo-v26-pro
+    model_info:
+      <<: *mimo-v26-pro
+      base_model: ollama/mimo-v2.6-pro
+      pricing_provider: ollama
     litellm_params:
       model: openai/mimo-v2.6-pro
       api_base: https://ollama.com/v1
