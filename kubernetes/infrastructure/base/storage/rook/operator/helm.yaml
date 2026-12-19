@@ -17,7 +17,7 @@ spec:
   chart:
     spec:
       chart: rook-ceph
-      version: v1.21.4
+      version: v1.21.5
       interval: 24h
       sourceRef:
         kind: HelmRepository
