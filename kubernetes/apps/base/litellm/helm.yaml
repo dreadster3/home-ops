@@ -94,10 +94,21 @@ spec:
       extraEnv: &configEnv
         - name: CONFIG_FILE_PATH
           value: /app/config/config.yaml
+        # ChatGPT subscription OAuth tokens live on the shared RWX PVC;
+        # the proxy refreshes them in place (single-use refresh tokens)
+        - name: CHATGPT_TOKEN_DIR
+          value: /data/chatgpt
       volumes: &configVolumes
         - name: proxy-config
           configMap:
             name: litellm-proxy-config
+        - name: chatgpt-tokens
+          persistentVolumeClaim:
+            claimName: litellm-chatgpt-tokens
+        # Read-only seed, mounted ONLY in the init container below
+        - name: chatgpt-auth-seed
+          secret:
+            secretName: litellm-chatgpt-auth
       volumeMounts: &configMounts
         - name: proxy-config
           mountPath: /app/config/config.yaml
@@ -107,6 +118,33 @@ spec:
         - name: proxy-config
           mountPath: /app/config/video_poll_headers.py
           subPath: video_poll_headers.py
+        - name: chatgpt-tokens
+          mountPath: /data/chatgpt
+      # Image runs as 65532; fsGroup makes the cephfs token volume writable
+      # by that UID without a root chown
+      podSecurityContext: &podSecurityContext
+        fsGroup: 65532
+      # Seed auth.json from the ExternalSecret once, while the PVC is empty.
+      # Never overwrite: the live file holds newer refreshed tokens.
+      extraInitContainers: &chatgptTokenInit
+        - name: chatgpt-token-seed
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command: ["bash", "-c"]
+          args:
+            - test -f /data/chatgpt/auth.json || cp /secrets/chatgpt/auth.json /data/chatgpt/auth.json
+          securityContext:
+            runAsUser: 65532
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: chatgpt-auth-seed
+              mountPath: /secrets/chatgpt
+              readOnly: true
+            - name: chatgpt-tokens
+              mountPath: /data/chatgpt
       podAnnotations: &podAnnotations
         reloader.stakater.com/auto: "true"
       resources:
@@ -139,6 +177,8 @@ spec:
       extraEnv: *configEnv
       volumes: *configVolumes
       volumeMounts: *configMounts
+      podSecurityContext: *podSecurityContext
+      extraInitContainers: *chatgptTokenInit
       podAnnotations: *podAnnotations
       resources:
         requests:

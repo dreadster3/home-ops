@@ -1,0 +1,17 @@
+# Shared writable home for the ChatGPT OAuth token file (auth.json).
+# Refresh tokens are single-use: every gateway/backend replica must read and
+# write ONE copy, so RWX ceph-filesystem. Seeded from the litellm-chatgpt-auth
+# Secret by an init container only while the volume is empty — the live file
+# on this PVC is newer than the Secret after the first token refresh.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: litellm-chatgpt-tokens
+  namespace: litellm
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ceph-filesystem
+  resources:
+    requests:
+      storage: 1Mi

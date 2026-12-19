@@ -101,6 +101,9 @@ spec:
     - toFQDNs:
         # AI models
         - matchName: api.openai.com
+        # ChatGPT subscription: backend API + OAuth token refresh
+        - matchName: chatgpt.com
+        - matchName: auth.openai.com
         - matchName: api.deepseek.com
         - matchName: api.anthropic.com
         - matchName: api.typesafe.ai

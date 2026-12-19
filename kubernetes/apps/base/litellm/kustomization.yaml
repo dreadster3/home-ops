@@ -21,6 +21,7 @@ resources:
   - pgcluster.yaml
   - network.yaml
   - secrets.yaml
+  - storage.yaml
   - env.yaml
   - httproute.yaml
   - helm.yaml

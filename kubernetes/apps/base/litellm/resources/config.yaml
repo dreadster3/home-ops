@@ -4,7 +4,7 @@ model_list:
   # Same-order deployments split traffic by litellm_params.weight (simple-shuffle).
   # fallbacks are reserved for genuinely different models.
   # pricing_provider is who we pay; base_model picks the price row. Subscription
-  # routes (Ollama Cloud, QwenCloud token-plan) track $0: explicit zero prices
+  # routes (Ollama Cloud, QwenCloud token-plan, ChatGPT) track $0: explicit zero prices
   # where a priced row exists, $0 ollama rows / unmapped keys elsewhere.
   # ==== Decisions ====
   - model_name: jev-1.13
@@ -267,7 +267,31 @@ model_list:
       model: anthropic/claude-opus-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
 
-  # ===== OpenAI direct API (order 1 flex / order 3 standard in the gpt-6 groups) =====
+  # ===== ChatGPT subscription (order 1 in the gpt-6-luna/gpt-6.1-terra/gpt-6.2-sol/gpt-6.3-astra groups) =====
+  # OAuth token file on the litellm-chatgpt-tokens PVC (CHATGPT_TOKEN_DIR); no API key.
+  # No model_info: chatgpt/<model> exists 1:1 in the LiteLLM cost map (mode: responses,
+  # no price fields -> $0 spend).
+  - model_name: gpt-6-luna
+    litellm_params:
+      model: chatgpt/gpt-6-luna
+      order: 1
+
+  - model_name: gpt-6.2-sol
+    litellm_params:
+      model: chatgpt/gpt-6.2-sol
+      order: 1
+
+  - model_name: gpt-6.1-terra
+    litellm_params:
+      model: chatgpt/gpt-6.1-terra
+      order: 1
+
+  - model_name: gpt-6.3-astra
+    litellm_params:
+      model: chatgpt/gpt-6.3-astra
+      order: 1
+
+  # ===== OpenAI direct API (gpt-6-luna/gpt-6.1-terra: order 2 flex / order 4 standard; gpt-6.2-sol/gpt-6.3-astra: order 2, no flex) =====
   - model_name: gpt-6-luna
     model_info: &openai-gpt-6-luna
       base_model: gpt-6-luna
@@ -282,7 +306,7 @@ model_list:
     litellm_params:
       model: openai/gpt-6-luna
       api_key: os.environ/OPENAI_API_KEY
-      order: 3
+      order: 4
       # GPT-5.6+ supports explicit prompt_cache_breakpoint markers (mapped by LiteLLM);
       # implicit keeps OpenAI's automatic checkpoint alongside ours for multi-turn chat
       cache_control_injection_points:
@@ -300,44 +324,7 @@ model_list:
       model: openai/gpt-6-luna
       api_key: os.environ/OPENAI_API_KEY
       service_tier: flex
-      order: 1
-      cache_control_injection_points:
-        - location: message
-          role: system
-      prompt_cache_options:
-        mode: implicit
-
-  - model_name: gpt-6.1-sol
-    model_info: &openai-gpt-6-1-sol
-      base_model: gpt-6.1-sol
-      pricing_provider: openai
-      supports_none_reasoning_effort: true
-      supports_minimal_reasoning_effort: false
-      supports_low_reasoning_effort: true
-      supports_medium_reasoning_effort: true
-      supports_high_reasoning_effort: true
-      supports_xhigh_reasoning_effort: true
-      supports_max_reasoning_effort: true
-    litellm_params:
-      model: openai/gpt-6.1-sol
-      api_key: os.environ/OPENAI_API_KEY
-      order: 3
-      cache_control_injection_points:
-        - location: message
-          role: system
-      prompt_cache_options:
-        mode: implicit
-
-  - model_name: gpt-6.1-sol
-    model_info:
-      <<: *openai-gpt-6-1-sol
-      base_model: gpt-6.1-sol
-      pricing_provider: openai
-    litellm_params:
-      model: openai/gpt-6.1-sol
-      api_key: os.environ/OPENAI_API_KEY
-      service_tier: flex
-      order: 1
+      order: 2
       cache_control_injection_points:
         - location: message
           role: system
@@ -358,7 +345,7 @@ model_list:
     litellm_params:
       model: openai/gpt-6.2-sol
       api_key: os.environ/OPENAI_API_KEY
-      order: 1
+      order: 2
       cache_control_injection_points:
         - location: message
           role: system
@@ -379,7 +366,7 @@ model_list:
     litellm_params:
       model: openai/gpt-6.1-terra
       api_key: os.environ/OPENAI_API_KEY
-      order: 3
+      order: 4
       cache_control_injection_points:
         - location: message
           role: system
@@ -395,16 +382,17 @@ model_list:
       model: openai/gpt-6.1-terra
       api_key: os.environ/OPENAI_API_KEY
       service_tier: flex
-      order: 1
+      order: 2
       cache_control_injection_points:
         - location: message
           role: system
       prompt_cache_options:
         mode: implicit
 
-  - model_name: gpt-6-astra
-    model_info: &openai-gpt-6-astra
-      base_model: gpt-6-astra
+  # gpt-6.3-astra pricing resolves once litellm ships its cost-map row (post-1.114.2)
+  - model_name: gpt-6.3-astra
+    model_info: &openai-gpt-6-3-astra
+      base_model: gpt-6.3-astra
       pricing_provider: openai
       supports_none_reasoning_effort: false
       supports_minimal_reasoning_effort: false
@@ -414,46 +402,9 @@ model_list:
       supports_xhigh_reasoning_effort: true
       supports_max_reasoning_effort: true
     litellm_params:
-      model: openai/gpt-6-astra
+      model: openai/gpt-6.3-astra
       api_key: os.environ/OPENAI_API_KEY
-      order: 3
-      cache_control_injection_points:
-        - location: message
-          role: system
-      prompt_cache_options:
-        mode: implicit
-
-  - model_name: gpt-6.2-astra
-    model_info: &openai-gpt-6-2-astra
-      base_model: gpt-6.2-astra
-      pricing_provider: openai
-      supports_none_reasoning_effort: false
-      supports_minimal_reasoning_effort: false
-      supports_low_reasoning_effort: true
-      supports_medium_reasoning_effort: true
-      supports_high_reasoning_effort: true
-      supports_xhigh_reasoning_effort: true
-      supports_max_reasoning_effort: true
-    litellm_params:
-      model: openai/gpt-6.2-astra
-      api_key: os.environ/OPENAI_API_KEY
-      order: 1
-      cache_control_injection_points:
-        - location: message
-          role: system
-      prompt_cache_options:
-        mode: implicit
-
-  - model_name: gpt-6-astra
-    model_info:
-      <<: *openai-gpt-6-astra
-      base_model: gpt-6-astra
-      pricing_provider: openai
-    litellm_params:
-      model: openai/gpt-6-astra
-      api_key: os.environ/OPENAI_API_KEY
-      service_tier: flex
-      order: 1
+      order: 2
       cache_control_injection_points:
         - location: message
           role: system
@@ -953,7 +904,7 @@ model_list:
       model: openrouter/openai/gpt-6-luna
       api_key: os.environ/OPENROUTER_API_KEY
       service_tier: flex
-      order: 2
+      order: 3
       # OpenAI automatic (implicit) prompt caching applies via OpenRouter;
       # explicit prompt_cache_breakpoints are NOT supported on openrouter/ openai routes
       # (LiteLLM only maps injection points for provider=openai, and OpenRouter strips
@@ -967,30 +918,7 @@ model_list:
     litellm_params:
       model: openrouter/openai/gpt-6-luna
       api_key: os.environ/OPENROUTER_API_KEY
-      order: 4
-      # OpenAI automatic (implicit) prompt caching applies via OpenRouter
-      # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
-
-  - model_name: gpt-6.1-sol
-    model_info:
-      <<: *openai-gpt-6-1-sol
-      base_model: openrouter/openai/gpt-6.1-sol
-      pricing_provider: openrouter
-    litellm_params:
-      model: openrouter/openai/gpt-6.1-sol
-      api_key: os.environ/OPENROUTER_API_KEY
-      service_tier: flex
-      order: 2
-
-  - model_name: gpt-6.1-sol
-    model_info:
-      <<: *openai-gpt-6-1-sol
-      base_model: openrouter/openai/gpt-6.1-sol
-      pricing_provider: openrouter
-    litellm_params:
-      model: openrouter/openai/gpt-6.1-sol
-      api_key: os.environ/OPENROUTER_API_KEY
-      order: 4
+      order: 5
       # OpenAI automatic (implicit) prompt caching applies via OpenRouter
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
 
@@ -1002,7 +930,19 @@ model_list:
     litellm_params:
       model: openrouter/openai/gpt-6.2-sol
       api_key: os.environ/OPENROUTER_API_KEY
-      order: 2
+      order: 3
+      # OpenAI automatic (implicit) prompt caching applies via OpenRouter
+      # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
+
+  - model_name: gpt-6.3-astra
+    model_info:
+      <<: *openai-gpt-6-3-astra
+      base_model: openrouter/openai/gpt-6.3-astra
+      pricing_provider: openrouter
+    litellm_params:
+      model: openrouter/openai/gpt-6.3-astra
+      api_key: os.environ/OPENROUTER_API_KEY
+      order: 3
       # OpenAI automatic (implicit) prompt caching applies via OpenRouter
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
 
@@ -1015,7 +955,7 @@ model_list:
       model: openrouter/openai/gpt-6.1-terra
       api_key: os.environ/OPENROUTER_API_KEY
       service_tier: flex
-      order: 2
+      order: 3
 
   - model_name: gpt-6.1-terra
     model_info:
@@ -1025,42 +965,7 @@ model_list:
     litellm_params:
       model: openrouter/openai/gpt-6.1-terra
       api_key: os.environ/OPENROUTER_API_KEY
-      order: 4
-      # OpenAI automatic (implicit) prompt caching applies via OpenRouter
-      # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
-
-  - model_name: gpt-6-astra
-    model_info:
-      <<: *openai-gpt-6-astra
-      base_model: openrouter/openai/gpt-6-astra
-      pricing_provider: openrouter
-    litellm_params:
-      model: openrouter/openai/gpt-6-astra
-      api_key: os.environ/OPENROUTER_API_KEY
-      service_tier: flex
-      order: 2
-
-  - model_name: gpt-6-astra
-    model_info:
-      <<: *openai-gpt-6-astra
-      base_model: openrouter/openai/gpt-6-astra
-      pricing_provider: openrouter
-    litellm_params:
-      model: openrouter/openai/gpt-6-astra
-      api_key: os.environ/OPENROUTER_API_KEY
-      order: 4
-      # OpenAI automatic (implicit) prompt caching applies via OpenRouter
-      # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
-
-  - model_name: gpt-6.2-astra
-    model_info:
-      <<: *openai-gpt-6-2-astra
-      base_model: openrouter/openai/gpt-6.2-astra
-      pricing_provider: openrouter
-    litellm_params:
-      model: openrouter/openai/gpt-6.2-astra
-      api_key: os.environ/OPENROUTER_API_KEY
-      order: 2
+      order: 5
       # OpenAI automatic (implicit) prompt caching applies via OpenRouter
       # (explicit prompt_cache_breakpoints unsupported on openrouter/ openai routes)
 
