@@ -147,7 +147,7 @@ spec:
           gotenberg:
             image:
               repository: docker.io/gotenberg/gotenberg
-              tag: 8.40@sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996
+              tag: 9.16@sha256:bb1516dc41ef6cfdea4a38101db56613d21238c6e7bd4cc0066c054a83634c1d
             # Hardened chromium per upstream paperless compose: disable JS and restrict to local
             # file:// URLs so .eml conversion can't fetch tracking pixels or run external scripts.
             args:
