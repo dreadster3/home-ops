@@ -9,8 +9,8 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 1.114.1
-    digest: sha256:544cfdbdffa9337f9c85c37e8b43935d2c3b2530a9e0dfd32cff3e9222a000a0
+    tag: 1.115.0
+    digest: sha256:2e471643cd4b6d3f6515f8899e48735b6e5d80700a7801f0b2d7b0f14682daf9
   url: oci://ghcr.io/berriai/litellm/chart/litellm
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -41,7 +41,7 @@ spec:
 
     image:
       repository: ghcr.io/berriai/litellm
-      tag: 1.114.1@sha256:978a6546f3789c5632eed2416c3fd9e908632d7ce330ab9ba3d48fe1022029d6
+      tag: 1.115.0@sha256:985c86adab944dc7d8dc88ff8a1b8d325c221b196c965ab1747f29eb5a33fc07
 
     masterKey:
       secretName: litellm-secret-env
