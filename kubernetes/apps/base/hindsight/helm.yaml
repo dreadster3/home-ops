@@ -9,8 +9,8 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 1.3.3
-    digest: sha256:fa5392391a2c8ef32cf9c09fb29a494a8e9615f4485bdb895066c904bd3f7576
+    tag: 1.4.1
+    digest: sha256:f75c8cc256e1aef91bf4a1f41c0ca16c9bc5b88f34c65e479ea40e2c08437e7d
   url: oci://ghcr.io/vectorize-io/charts/hindsight
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -40,7 +40,7 @@ spec:
       replicaCount: 2
       image: &image
         repository: ghcr.io/dreadster3/hindsight-hybrid-authentication
-        tag: v1.3.3@sha256:4fae0c251c991d1121aa8c5bc9b6419b5a8b07ecd57ab70c8e89dcdbc566be92
+        tag: v1.4.1@sha256:5e0b9426f096593ad145bc119af1e12440bb8e52d3518cfff88baea2268146db
       env:
         HINDSIGHT_API_TENANT_OAUTH_ENABLED: true
         HINDSIGHT_API_TENANT_OAUTH_ISSUER: &issuer https://authentik.${EXTERNAL_DOMAIN}/application/o/hindsight/
