@@ -32,6 +32,18 @@
       "depNameTemplate": "ghcr.io/pgsty/cnpg/vchord",
       "datasourceTemplate": "docker",
       "extractVersionTemplate": "^(?<version>\\d+\\.\\d+\\.\\d+)-\\d+$"
+    },
+    {
+      "description": "Track CNPG Database CRD pgvector version pins against ghcr.io/cloudnative-pg/pgvector so the pin bumps with the image in the CloudNativePG group and CNPG runs ALTER EXTENSION vector UPDATE as superuser. extractVersion strips the '-<pg-major>-<distro>' tag suffix; both field orders are covered.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)database\\.ya?ml$/"],
+      "matchStrings": [
+        "name:\\s+vector\\b(?:\\n[ \\t]*|\\n +[^-\\s][^\\n]*)*?\\n +version:\\s*[\"']?(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?",
+        "version:\\s*[\"']?(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?(?:\\n[ \\t]*|\\n +[^-\\s][^\\n]*)*?\\n +name:\\s+vector\\b"
+      ],
+      "depNameTemplate": "ghcr.io/cloudnative-pg/pgvector",
+      "datasourceTemplate": "docker",
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+\\.\\d+)-\\d+-[a-z]+$"
     }
   ],
   "ignorePaths": [

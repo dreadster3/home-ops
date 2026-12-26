@@ -16,11 +16,11 @@
     },
     {
       "description": [
-        "pgvector tags are '<pgvector-semver>-<pg-major>-<distro>'. Default docker versioning treats '18-trixie' as an immutable suffix, so the PG-major rollover the image actually needs (e.g. 1.0.0-18-trixie -> 1.0.0-19-trixie) is never proposed. Map the PG major to the versioning major so a rollover is a major update (grouped with CNPG postgresql majors), pgvector's own semver to minor/patch/build (build-only bumps still classify as patch), and the distro to compatibility so trixie/bookworm never cross."
+        "pgvector tags are '<pgvector-semver>-<pg-major>-<distro>'. Default docker versioning treats '18-trixie' as an immutable suffix, so the PG-major rollover the image actually needs (e.g. 1.0.0-18-trixie -> 1.0.0-19-trixie) is never proposed. Map the PG major to the versioning major so a rollover is a major update (grouped with CNPG postgresql majors), pgvector's own semver to minor/patch/build (build-only bumps still classify as patch), and the distro to compatibility so trixie/bookworm never cross. The suffix is OPTIONAL because the Database CRD version pin (same depName, tracked by the local customManager in .renovaterc.json) is bare semver after extractVersion."
       ],
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/cloudnative-pg/pgvector"],
-      "versioning": "regex:^(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-(?<major>\\d+)-(?<compatibility>[a-z]+)$"
+      "versioning": "regex:^(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)(?:-(?<major>\\d+)-(?<compatibility>[a-z]+))?$"
     },
     {
       "description": [
