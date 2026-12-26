@@ -6,7 +6,7 @@ metadata:
   annotations:
     cnpg.io/skipEmptyWalArchiveCheck: "disabled"
 spec:
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
   instances: 2
   primaryUpdateStrategy: unsupervised
   affinity:
@@ -36,7 +36,7 @@ spec:
     extensions:
       - name: vchord
         image:
-          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-18
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
 
   plugins:
     - name: barman-cloud.cloudnative-pg.io
