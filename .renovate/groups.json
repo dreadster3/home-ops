@@ -110,6 +110,18 @@
       "minimumGroupSize": 2
     },
     {
+      "description": "CloudNativePG Group",
+      "groupName": "CloudNativePG",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/cloudnative-pg/postgresql",
+        "ghcr.io/cloudnative-pg/pgvector"
+      ],
+      "group": {
+        "commitMessageTopic": "{{{groupName}}} group"
+      }
+    },
+    {
       "description": "Open WebUI Group",
       "groupName": "Open WebUI",
       "matchDatasources": ["docker"],
