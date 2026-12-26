@@ -9,8 +9,8 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: "15.5.2"
-    digest: sha256:ece6b9f1688fa06976343cd19d98b266ee3129141192e5773fada6d0cedc9596
+    tag: "15.7.0"
+    digest: sha256:1acff25518f56b67509d098c46854a88d588d57bba0a76861fc3ecc12391ed74
   url: oci://ghcr.io/grafana-community/helm-charts/grafana
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
