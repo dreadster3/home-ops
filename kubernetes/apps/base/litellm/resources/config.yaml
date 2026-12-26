@@ -64,7 +64,7 @@ model_list:
   # ===== Image Generation =====
   - model_name: muse-image-2
     model_info:
-      base_model: meta/muse-image-2
+      base_model: meta/muse-image-2.0
       pricing_provider: openrouter
     litellm_params:
       model: openrouter/meta/muse-image-2
