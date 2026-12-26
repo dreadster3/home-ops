@@ -24,11 +24,19 @@
     },
     {
       "description": [
-        "vchord moved to pgsty: tags are '<semver>-<pg-major>' with no distro suffix. Default docker versioning treats '-18' as an immutable suffix, hiding the PG rollover; remap PG major to the versioning major so a rollover is a major update grouped with CNPG postgresql majors. The suffix stays OPTIONAL so bare-semver values still parse. vchord's own semver compresses into minor/patch/build, so its bumps classify lower but are still caught."
+        "vchord moved to pgsty: tags are '<semver>-<pg-major>' with no distro suffix. Default docker versioning treats '-18' as an immutable suffix, hiding the PG rollover; remap PG major to the versioning major so a rollover is a major update grouped with CNPG postgresql majors. The suffix stays OPTIONAL because the Database CRD version pin (same depName, tracked by the local customManager in .renovaterc.json) is bare semver after extractVersion. vchord's own semver compresses into minor/patch/build, so its bumps classify lower but are still caught."
       ],
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/pgsty/cnpg/vchord"],
       "versioning": "regex:^(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)(?:-(?<major>\\d+))?$"
+    },
+    {
+      "description": [
+        "The cnpg preset's Database-pin customManager still targets the retired tensorchord/vchord-scratch image; the local customManager in .renovaterc.json tracks the pin against ghcr.io/pgsty/cnpg/vchord instead. Disable the preset's extraction so it can never propose a pin bump from the wrong image."
+      ],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/tensorchord/vchord-scratch"],
+      "enabled": false
     },
     {
       "description": [

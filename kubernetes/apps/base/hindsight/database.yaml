@@ -12,3 +12,4 @@ spec:
       ensure: present
     - name: vchord
       ensure: present
+      version: "1.5.0"

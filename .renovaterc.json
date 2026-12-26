@@ -20,6 +20,20 @@
     "local>dreadster3/home-ops//.renovate/groups.json",
     "local>dreadster3/home-ops//.renovate/releasenotes.json"
   ],
+  "customManagers": [
+    {
+      "description": "Track CNPG Database CRD vchord version pins against ghcr.io/pgsty/cnpg/vchord (replaces the cnpg preset's tensorchord pin manager, disabled in .renovate/overrides.json). extractVersion strips the '-<pg-major>' tag suffix; both field orders are covered.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)database\\.ya?ml$/"],
+      "matchStrings": [
+        "name:\\s+vchord\\b(?:\\n[ \\t]*|\\n +[^-\\s][^\\n]*)*?\\n +version:\\s*[\"']?(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?",
+        "version:\\s*[\"']?(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?(?:\\n[ \\t]*|\\n +[^-\\s][^\\n]*)*?\\n +name:\\s+vchord\\b"
+      ],
+      "depNameTemplate": "ghcr.io/pgsty/cnpg/vchord",
+      "datasourceTemplate": "docker",
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+\\.\\d+)-\\d+$"
+    }
+  ],
   "ignorePaths": [
     "**/*.enc.*",
     "**/.archive/**",
