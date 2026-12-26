@@ -24,6 +24,14 @@
     },
     {
       "description": [
+        "vchord moved to pgsty: tags are '<semver>-<pg-major>' with no distro suffix. Default docker versioning treats '-18' as an immutable suffix, hiding the PG rollover; remap PG major to the versioning major so a rollover is a major update grouped with CNPG postgresql majors. The suffix stays OPTIONAL so bare-semver values still parse. vchord's own semver compresses into minor/patch/build, so its bumps classify lower but are still caught."
+      ],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/pgsty/cnpg/vchord"],
+      "versioning": "regex:^(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)(?:-(?<major>\\d+))?$"
+    },
+    {
+      "description": [
         "doco-cd is deployed and updated manually — ignore its container image entirely"
       ],
       "matchDatasources": ["docker"],

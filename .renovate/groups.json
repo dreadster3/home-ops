@@ -115,7 +115,8 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": [
         "ghcr.io/cloudnative-pg/postgresql",
-        "ghcr.io/cloudnative-pg/pgvector"
+        "ghcr.io/cloudnative-pg/pgvector",
+        "ghcr.io/pgsty/cnpg/vchord"
       ],
       "group": {
         "commitMessageTopic": "{{{groupName}}} group"
