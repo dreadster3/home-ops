@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 5.4.0
+      version: 5.5.1
       interval: 24h
       sourceRef:
         kind: HelmRepository
