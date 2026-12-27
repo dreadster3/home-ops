@@ -107,7 +107,7 @@ services:
 
   db:
     container_name: arcane-db
-    image: postgres:18.7-alpine@sha256:336a162240af94ba2b45d8ce8c081bb4db7501218e1faaf5e309ad734a6a3e3c
+    image: postgres:19.0-alpine@sha256:227fbe2b312ccb5f9f783d7c4258a77b405b6b5065703e583764c31843a7785b
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER}
