@@ -71,25 +71,9 @@ model_list:
       preset: "@preset/default"
       api_key: os.environ/OPENROUTER_API_KEY
 
-  - model_name: gemini-3.1-flash-image
-    model_info:
-      mode: image_generation
-      max_input_tokens: 131072
-      max_output_tokens: 32768
-      supports_vision: true
-      supports_reasoning: true
+  - model_name: gemini-nano-banana-3
     litellm_params:
-      model: gemini/gemini-3.1-flash-image
-      api_key: os.environ/GEMINI_API_KEY
-
-  - model_name: gemini-3.1-flash-lite-image
-    model_info:
-      mode: image_generation
-      max_input_tokens: 131072
-      max_output_tokens: 32768
-      supports_vision: true
-    litellm_params:
-      model: gemini/gemini-3.1-flash-lite-image
+      model: gemini/gemini-nano-banana-3
       api_key: os.environ/GEMINI_API_KEY
 
   # ===== Audio (TTS / STT) =====
@@ -1412,12 +1396,10 @@ router_settings:
     stt: nova-3
 
   fallbacks:
-    # Only genuinely different models — same-model provider redundancy is
-    # handled by ordered deployments within each model group above.
-    - gemini-3.1-flash-image:
-        - gemini-3.1-flash-lite-image
     - clef:
         - clef-flash
+    - clef-2:
+        - clef
     - decider-v1.3:
         - decider-flash-v1.3
     - jev-1.14:
