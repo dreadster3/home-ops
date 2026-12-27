@@ -338,6 +338,16 @@ spec:
           machine-learning:
             main:
               - path: /cache
+      server-cache:
+        type: emptyDir
+        sizeLimit: 1Gi
+        advancedMounts:
+          api:
+            main:
+              - path: /cache
+          microservices:
+            main:
+              - path: /cache
       tmpfs:
         type: emptyDir
         advancedMounts:
