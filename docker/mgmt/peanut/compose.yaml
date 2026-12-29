@@ -8,7 +8,7 @@ configs:
           PASSWORD: ${NUT_PASSWORD}
 services:
   peanut:
-    image: brandawg93/peanut:5.22.0@sha256:14d71889539a5b050961ca69f20b3c9fd5fa5af439e388dff08ebbe32bf15c84
+    image: brandawg93/peanut:6.5.0@sha256:5019a89ef5d8757808f079726e35625dc88ab8d1cbd7b14ffcc7e79b9bac1ddb
     container_name: peanut
     restart: unless-stopped
     environment:
