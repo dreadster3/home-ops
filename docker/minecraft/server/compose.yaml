@@ -47,7 +47,7 @@ services:
           memory: *memory
 
   mc-router:
-    image: itzg/mc-router:1.58.8@sha256:86b50fb5d55d4c2386414e1a3579e96c0a3d162415c43a37317bd12357855ef4
+    image: itzg/mc-router:1.59.0@sha256:a981ed3a7bf2cc52c573af1e905dd7b9844a33dfd598e6be32d104cc68a935d8
     container_name: minecraft-mc-router
     restart: unless-stopped
     depends_on:
