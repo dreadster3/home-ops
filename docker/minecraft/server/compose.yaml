@@ -6,7 +6,7 @@ name: server
 
 services:
   minecraft:
-    image: itzg/minecraft-server:2026.12.1-java17@sha256:62c1dec57d1f530ba0974ca60ee621e9e6a56137fe8aef02deee7399ccfd12e1
+    image: itzg/minecraft-server:2026.12.2-java17@sha256:b8515df3145c7dd3dc1528f25156c607a300410d0fd0618bda21b5408666971a
     container_name: minecraft
     restart: unless-stopped
     stop_grace_period: 2m
