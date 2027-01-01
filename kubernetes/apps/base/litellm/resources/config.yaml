@@ -619,6 +619,17 @@ model_list:
       api_base: https://token-plan.maas.qwencloudapi.com/api/v1/services/aigc/multimodal-generation/generation
       api_key: os.environ/QWEN_CLOUD_API_KEY
 
+  - model_name: qwen-image-3.5
+    model_info:
+      mode: image_generation
+      supported_endpoints:
+        - /v1/images/generations
+        - /v1/images/edits
+    litellm_params:
+      model: dashscope/qwen-image-3.5
+      api_base: https://token-plan.maas.qwencloudapi.com/api/v1/services/aigc/multimodal-generation/generation
+      api_key: os.environ/QWEN_CLOUD_API_KEY
+
   - model_name: wan3.0-video
     model_info:
       output_cost_per_second: 0
@@ -1207,6 +1218,21 @@ model_list:
       <<: *kimi-k31-pro
     litellm_params:
       model: openai/kimi-k3.1-pro
+      api_base: https://ollama.com/v1
+      api_key: os.environ/OLLAMA_API_KEY
+      order: 1
+
+  - model_name: kimi-k3.2-flash
+    model_info:
+      base_model: moonshot/kimi-k3.2-flash
+      cache_creation_input_token_cost: 0
+      cache_creation_input_token_cost_above_1hr: 0
+      cache_read_input_token_cost: 0
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      mode: chat
+    litellm_params:
+      model: openai/kimi-k3.2-flash
       api_base: https://ollama.com/v1
       api_key: os.environ/OLLAMA_API_KEY
       order: 1
